@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Descriptors and attribute lookup | Python tutorial</title>
+<meta name="description" content="Learn Python from your first script through data structures, iterators, object design, concurrency, and a tested capstone.">
+<link rel="stylesheet" href="assets/course.css"><script src="assets/course.js" defer></script></head>
+<body class="python"><a class="skip" href="#content">Skip to content</a>
+<header class="top"><div class="frame"><a class="brand" href="index.html">Python<span> / Tutorial</span></a>
+<nav aria-label="Primary"><a href="index.html#curriculum">Lessons</a><a href="practice.html">Practice</a><a href="project.html">Capstone</a><a href="https://github.com/Chirag711/python-language-complete-tutorial">GitHub</a></nav></div></header>
+<div class="layout"><aside aria-label="Lesson navigation"><details open><summary>Course contents</summary><ol><li><a  href="lesson-01.html">First script and the Python execution model</a></li><li><a  href="lesson-02.html">Values, names, arithmetic, and truth</a></li><li><a  href="lesson-03.html">Conditions, loops, and invariants</a></li><li><a  href="lesson-04.html">Functions, defaults, and scope</a></li><li><a  href="lesson-05.html">Sequences, slicing, and aliases</a></li><li><a  href="lesson-06.html">Strings, Unicode, bytes, and parsing</a></li><li><a  href="lesson-07.html">Dictionaries, sets, and maintaining counts</a></li><li><a  href="lesson-08.html">Comprehensions, key functions, and sorting</a></li><li><a  href="lesson-09.html">Exceptions, context managers, and files</a></li><li><a  href="lesson-10.html">Iteration, generators, and lazy pipelines</a></li><li><a  href="lesson-11.html">Classes, dataclasses, and invariants</a></li><li><a  href="lesson-12.html">Modules, packages, environments, and imports</a></li><li><a  href="lesson-13.html">Type hints, protocols, and testable boundaries</a></li><li><a  href="lesson-14.html">Decorators, closures, and context protocols</a></li><li><a  href="lesson-15.html">Algorithms, queues, and graph traversal</a></li><li><a  href="lesson-16.html">Concurrency, asyncio, and task lifetime</a></li><li><a  href="lesson-17.html">Testing, debugging, and profiling</a></li><li><a aria-current=page href="lesson-18.html">Descriptors and attribute lookup</a></li><li><a  href="lesson-19.html">Structured data and runtime validation</a></li></ol></details></aside><main id="content"><p class="eyebrow">Lesson 18 of 19</p><h1>Descriptors and attribute lookup</h1><p class="lead">Follow how reusable descriptors intercept reads and writes.</p><h2>How it works</h2><p>A descriptor is a class attribute whose value supplies methods such as <code>__get__</code>, <code>__set__</code>, or <code>__delete__</code>. Properties and bound methods use this machinery. A descriptor defining <code>__set__</code> or <code>__delete__</code> is a data descriptor and normally takes precedence over the instance dictionary for the same attribute name.</p>
+<p><code>__set_name__</code> receives the owning class and attribute name when a class is constructed. Generate a distinct private storage name for each declared descriptor. <code>__get__</code> receives <code>None</code> for the instance on a class-level read, so it can return the descriptor object itself for introspection.</p><h2>Run the example</h2><pre tabindex="0"><code>python examples/18.py</code></pre><pre tabindex="0"><code>class Positive:
+    def __set_name__(self, owner, name):
+        self.storage_name = &quot;_&quot; + name
+
+    def __get__(self, instance, owner=None):
+        if instance is None:
+            return self
+        return getattr(instance, self.storage_name)
+
+    def __set__(self, instance, value):
+        if type(value) is not int or value &lt;= 0:
+            raise ValueError(&quot;expected a positive integer&quot;)
+        setattr(instance, self.storage_name, value)
+
+
+class Box:
+    width = Positive()
+    height = Positive()
+
+    def __init__(self, width: int, height: int):
+        self.width = width
+        self.height = height
+
+
+if __name__ == &quot;__main__&quot;:
+    shape = Box(4, 7)
+    print(shape.width + shape.height)</code></pre><h3>Expected output</h3><pre tabindex="0"><code>11</code></pre><h2>Trace the result</h2><p>Both assignments invoke the same validating descriptor method but use different backing names. The instance stores 4 and 7 separately, and reading both yields total 11.</p><h2>A mistake to debug</h2><p>A descriptor that stores the value on <code>self</code> shares that value across all owning instances. Store the value on the instance if each record needs its own state.</p><h2>Try it</h2><p>Create two <code>Box</code> instances and prove that changing one width does not affect the other.</p><p><a href="practice.html#p11">Open a worked problem</a> · <a href="https://github.com/Chirag711/python-language-complete-tutorial/blob/main/examples/18.py">View source on GitHub</a></p><nav class="pager" aria-label="Adjacent lessons"><a href="lesson-17.html">Previous lesson</a><a href="lesson-19.html">Next lesson</a></nav></main></div>
+<footer><div class="frame">Course source and examples on <a href="https://github.com/Chirag711/python-language-complete-tutorial">GitHub</a>.</div></footer>
+</body></html>

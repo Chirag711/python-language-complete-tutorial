@@ -1,0 +1,128 @@
+[
+  {
+    "title": "First script and the Python execution model",
+    "summary": "Run a script, understand imports, and identify its entry point.",
+    "explain": [
+      "Python code runs through an interpreter. CPython compiles source to bytecode and runs that bytecode in its virtual machine. A `.py` file can be executed directly as a script or imported as a module. Import runs its top-level statements the first time in a process under that module name.",
+      "The `if __name__ == '__main__':` guard calls program entry code when executed as a script and keeps importing the file useful for tests. Python uses indentation to define blocks. Prefer consistent four-space indentation."
+    ],
+    "trace": "The guard is true during script execution. `main()` calls `print`, which displays the string and a newline.",
+    "trap": "A virtual environment changes which interpreter and libraries a terminal uses. Verify executable selection with `python -c \"import sys; print(sys.executable)\"`.",
+    "try": "Move a helper function above the guard and call it from `main`.",
+    "run": "python examples/01.py",
+    "out": "Hello, Python!",
+    "practice": 1
+  },
+  {
+    "title": "Values, names, arithmetic, and truth",
+    "summary": "Work with dynamic types, exact integers, and explicit conversions.",
+    "explain": [
+      "A name refers to an object. Assignment binds the name, and the type lives with its object. Integers have arbitrary precision, constrained by memory. Ordinary floating-point values are finite precision. Use `Decimal` from strings when application rules require decimal arithmetic and explicit rounding.",
+      "`/` performs true division. `//` rounds the quotient downward and `%` supplies the associated remainder. Empty containers, zero, `None`, and `False` are commonly false in Boolean contexts. When absence differs from a valid false value, test `value is None`."
+    ],
+    "trace": "For -7 and 2, floor division gives -4 and the remainder is 1, so `-4*2+1` reconstructs -7. The fractional quotient is -3.5.",
+    "trap": "`float('0.1')` cannot generally represent the exact decimal value. Construct `Decimal('0.1')` deliberately and choose how to quantize results.",
+    "try": "Compare `-7 // 2` to `int(-7 / 2)` and explain the different rounding.",
+    "run": "python examples/02.py",
+    "out": "-4 1 -3.5",
+    "practice": 2
+  },
+  {
+    "title": "Conditions, loops, and invariants",
+    "summary": "Use short-circuit guards, bounded ranges, and state-driven iteration.",
+    "explain": [
+      "`if` and `elif` test Boolean expressions in order. `and` and `or` short-circuit and return an operand. `for` consumes an iterable. `range` excludes its upper bound. `while` continues only while its condition holds, and `break` exits the current loop.",
+      "In trial division the absence of factors smaller than the current candidate is the loop invariant. `math.isqrt` returns a nonnegative integer floor of the square root without converting to a float."
+    ],
+    "trace": "For 9, candidate 2 fails and 3 succeeds. For 11, candidates 2 and 3 leave nonzero remainders so it is prime.",
+    "trap": "An upper bound of `isqrt(n)` in `range` excludes the square root itself. Perfect squares make this off-by-one error visible.",
+    "try": "Trace 2, 25, and 29 and predict exactly which divisors will be tested.",
+    "run": "python examples/03.py",
+    "out": "False True",
+    "practice": 3
+  },
+  {
+    "title": "Functions, defaults, and scope",
+    "summary": "Specify inputs and results and avoid accidentally shared mutable state.",
+    "explain": [
+      "Functions bind arguments to local names. Rebinding a parameter does not change the caller's existing binding, but mutation can be observed through aliases. Keyword-only arguments can clarify options. A closure keeps access to names in its enclosing scope, and `nonlocal` can rebind an enclosing function's name.",
+      "Default values are evaluated when a function is defined. If a function should make a new container for each call, use `None` as a sentinel and create the container inside the function."
+    ],
+    "trace": "Each call with no explicit list allocates its own list and returns one element. The second call does not see the first list.",
+    "trap": "Using `output=[]` in the signature and appending into it can retain results from earlier calls. Test two independent calls in the same process.",
+    "try": "Add a keyword-only option that returns a copy when the caller supplies an output list.",
+    "run": "python examples/04.py",
+    "out": "[1] [2]",
+    "practice": 4
+  },
+  {
+    "title": "Sequences, slicing, and aliases",
+    "summary": "Use common list and tuple operations with clear copying semantics.",
+    "explain": [
+      "A list is a mutable ordered sequence. A tuple is an immutable sequence whose members can still refer to mutable objects. Slices use half-open indexes and can include a step. Creating a list slice copies references to the selected elements.",
+      "Assignment without copying can make two names refer to the same object. A shallow copy gives a new outer container and retains references to nested values. Use separate objects for each row of a mutable matrix."
+    ],
+    "trace": "The first outer list is distinct from its slice. Both lists still refer to the same nested row, so appending changes the row visible through both.",
+    "trap": "`[[0] * columns] * rows` repeats a reference to one row. Use a list comprehension to create distinct rows.",
+    "try": "Show a mutation that affects only the outer copy and a mutation that affects both nested rows.",
+    "run": "python examples/05.py",
+    "out": "False [[1, 2]]",
+    "practice": 5
+  },
+  {
+    "title": "Strings, Unicode, bytes, and parsing",
+    "summary": "Cross the text/bytes boundary explicitly and choose a numeric grammar.",
+    "explain": [
+      "A Python `str` is Unicode text and `bytes` is a sequence of octets. Use `.encode('utf-8')` to obtain bytes and `.decode('utf-8')` to interpret them. Indexing a Unicode string yields a code point as a one-character string. Human-perceived characters can contain multiple code points.",
+      "`int` accepts forms such as surrounding whitespace, a sign, and some underscores. If an input protocol needs ASCII digits only, validate with a full-match grammar before conversion. Decide how to handle invalid encodings."
+    ],
+    "trace": "`é` is one code point but requires two UTF-8 bytes. Adding `A` gives two code points and three UTF-8 bytes overall.",
+    "trap": "Comparing text and bytes directly gives different semantics and mixing them in operations such as concatenation raises a type error. Decode at the boundary once.",
+    "try": "Test a combining accent and compare raw equality with NFC normalization using `unicodedata`.",
+    "run": "python examples/06.py",
+    "out": "2 3",
+    "practice": 6
+  },
+  {
+    "title": "Dictionaries, sets, and maintaining counts",
+    "summary": "Choose hash-backed collections and use stable ordering intentionally.",
+    "explain": [
+      "Dictionaries map hashable keys to values and preserve insertion order. Sets contain distinct hashable values and should not be used to promise a display order. Hash-based lookups are ordinarily constant time on average. Equality and hashing of stored keys must remain consistent.",
+      "A frequency table preserves the invariant that each stored count matches the processed prefix. Use `dict.get` to supply an initial count, or `collections.Counter` for frequency operations. Sort explicitly when reporting order should be independent of arrival order."
+    ],
+    "trace": "`pear` is inserted before `apple`, but sorting the pairs puts `apple` first. Each occurrence adds one to its key's count.",
+    "trap": "A list is unhashable because it is mutable. A tuple is hashable only when all of its elements are hashable as well.",
+    "try": "Show how to group words by their first letter without accidentally sharing one list between groups.",
+    "run": "python examples/07.py",
+    "out": "[('apple', 2), ('pear', 1)]",
+    "practice": 7
+  },
+  {
+    "title": "Comprehensions, key functions, and sorting",
+    "summary": "Build derived values clearly and exploit stable sorting.",
+    "explain": [
+      "A comprehension creates a new collection. Filters apply in order as written, and nested loops resemble equivalent `for` loops. Prefer an explicit loop when transformation and error handling would make a comprehension dense.",
+      "`sorted` returns a new list. `list.sort` modifies an existing list and returns `None`. Both are stable. A `key` function is evaluated for each input element, and a tuple key expresses a lexicographic sort with deterministic tie-break rules."
+    ],
+    "trace": "Sorting by priority moves Apple first and keeps the two priority-2 records in their original relative order.",
+    "trap": "Assigning `records = records.sort()` replaces the binding with `None`. Choose `sorted(records)` when you need a new result.",
+    "try": "Sort by descending priority while using ascending names to break ties.",
+    "run": "python examples/08.py",
+    "out": "Apple Pear Plum",
+    "practice": 8
+  },
+  {
+    "title": "Exceptions, context managers, and files",
+    "summary": "Handle failures at the appropriate boundary and close resources deterministically.",
+    "explain": [
+      "Use `try` for operations that can fail, `except` for recoverable expected exceptions, and `finally` for an unconditional cleanup action. `with` runs a context manager's exit logic even after an exception. Open text files with an explicit encoding.",
+      "Iterate over a file to stream one line at a time. A robust parser reports line context when a record is invalid and chooses whether partial data is acceptable. Catch specific exceptions so programming mistakes still surface during development."
+    ],
+    "trace": "The context manager owns a text stream in memory. Iteration yields two lines. The file is closed when the scope ends.",
+    "trap": "Calling `.strip()` removes both leading and trailing whitespace. If the grammar only permits removing the record delimiter, use targeted removal instead.",
+    "try": "Use `Path.open(encoding='utf-8')` instead of the memory stream and test an empty file.",
+    "run": "python examples/09.py",
+    "out": "2",
+    "practice": 9
+  }
+]

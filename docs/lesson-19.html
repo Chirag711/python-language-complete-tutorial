@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Structured data and runtime validation | Python tutorial</title>
+<meta name="description" content="Learn Python from your first script through data structures, iterators, object design, concurrency, and a tested capstone.">
+<link rel="stylesheet" href="assets/course.css"><script src="assets/course.js" defer></script></head>
+<body class="python"><a class="skip" href="#content">Skip to content</a>
+<header class="top"><div class="frame"><a class="brand" href="index.html">Python<span> / Tutorial</span></a>
+<nav aria-label="Primary"><a href="index.html#curriculum">Lessons</a><a href="practice.html">Practice</a><a href="project.html">Capstone</a><a href="https://github.com/Chirag711/python-language-complete-tutorial">GitHub</a></nav></div></header>
+<div class="layout"><aside aria-label="Lesson navigation"><details open><summary>Course contents</summary><ol><li><a  href="lesson-01.html">First script and the Python execution model</a></li><li><a  href="lesson-02.html">Values, names, arithmetic, and truth</a></li><li><a  href="lesson-03.html">Conditions, loops, and invariants</a></li><li><a  href="lesson-04.html">Functions, defaults, and scope</a></li><li><a  href="lesson-05.html">Sequences, slicing, and aliases</a></li><li><a  href="lesson-06.html">Strings, Unicode, bytes, and parsing</a></li><li><a  href="lesson-07.html">Dictionaries, sets, and maintaining counts</a></li><li><a  href="lesson-08.html">Comprehensions, key functions, and sorting</a></li><li><a  href="lesson-09.html">Exceptions, context managers, and files</a></li><li><a  href="lesson-10.html">Iteration, generators, and lazy pipelines</a></li><li><a  href="lesson-11.html">Classes, dataclasses, and invariants</a></li><li><a  href="lesson-12.html">Modules, packages, environments, and imports</a></li><li><a  href="lesson-13.html">Type hints, protocols, and testable boundaries</a></li><li><a  href="lesson-14.html">Decorators, closures, and context protocols</a></li><li><a  href="lesson-15.html">Algorithms, queues, and graph traversal</a></li><li><a  href="lesson-16.html">Concurrency, asyncio, and task lifetime</a></li><li><a  href="lesson-17.html">Testing, debugging, and profiling</a></li><li><a  href="lesson-18.html">Descriptors and attribute lookup</a></li><li><a aria-current=page href="lesson-19.html">Structured data and runtime validation</a></li></ol></details></aside><main id="content"><p class="eyebrow">Lesson 19 of 19</p><h1>Structured data and runtime validation</h1><p class="lead">Parse JSON at a boundary and validate shape separately from syntax.</p><h2>How it works</h2><p><code>json.loads</code> parses JSON text into ordinary Python objects. A successfully parsed object might have an unexpected shape or inappropriate field values. Validate the root shape, required keys, field types, and domain ranges before constructing domain objects.</p>
+<p>JSON booleans become Python <code>True</code> or <code>False</code>. Because <code>bool</code> subclasses <code>int</code>, an <code>isinstance(value, int)</code> check accepts them. Use <code>type(value) is int</code> when your data contract distinguishes a numeric quantity from a Boolean. Consider field and document size limits for production inputs.</p><h2>Run the example</h2><pre tabindex="0"><code>python examples/19.py</code></pre><pre tabindex="0"><code>import json
+
+
+def parse_quantity(text: str) -&gt; int:
+    record = json.loads(text)
+    if not isinstance(record, dict) or set(record) != {&quot;quantity&quot;}:
+        raise ValueError(&quot;expected exactly one quantity field&quot;)
+    value = record[&quot;quantity&quot;]
+    if type(value) is not int or not 0 &lt;= value &lt;= 1000:
+        raise ValueError(&quot;expected an integer quantity from 0 through 1000&quot;)
+    return value
+
+
+if __name__ == &quot;__main__&quot;:
+    print(parse_quantity(&#x27;{&quot;quantity&quot;: 12}&#x27;))</code></pre><h3>Expected output</h3><pre tabindex="0"><code>12</code></pre><h2>Trace the result</h2><p>The parsed dictionary has exactly the expected key and an integer within the domain. The resulting value is 12. A JSON Boolean in the same field fails the strict type test.</p><h2>A mistake to debug</h2><p>An annotation such as <code>dict[str, int]</code> does not convert or validate an already parsed dictionary. Keep the check close to the parsing boundary.</p><h2>Try it</h2><p>Test a Boolean, extra key, float, empty object, and an array before accepting a record.</p><p><a href="practice.html#p09">Open a worked problem</a> · <a href="https://github.com/Chirag711/python-language-complete-tutorial/blob/main/examples/19.py">View source on GitHub</a></p><nav class="pager" aria-label="Adjacent lessons"><a href="lesson-18.html">Previous lesson</a></nav></main></div>
+<footer><div class="frame">Course source and examples on <a href="https://github.com/Chirag711/python-language-complete-tutorial">GitHub</a>.</div></footer>
+</body></html>

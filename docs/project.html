@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expense report CLI | Python tutorial</title>
+<meta name="description" content="Learn Python from your first script through data structures, iterators, object design, concurrency, and a tested capstone.">
+<link rel="stylesheet" href="assets/course.css"><script src="assets/course.js" defer></script></head>
+<body class="python"><a class="skip" href="#content">Skip to content</a>
+<header class="top"><div class="frame"><a class="brand" href="index.html">Python<span> / Tutorial</span></a>
+<nav aria-label="Primary"><a href="index.html#curriculum">Lessons</a><a href="practice.html">Practice</a><a href="project.html">Capstone</a><a href="https://github.com/Chirag711/python-language-complete-tutorial">GitHub</a></nav></div></header>
+<div class="layout"><aside aria-label="Lesson navigation"><details open><summary>Course contents</summary><ol><li><a  href="lesson-01.html">First script and the Python execution model</a></li><li><a  href="lesson-02.html">Values, names, arithmetic, and truth</a></li><li><a  href="lesson-03.html">Conditions, loops, and invariants</a></li><li><a  href="lesson-04.html">Functions, defaults, and scope</a></li><li><a  href="lesson-05.html">Sequences, slicing, and aliases</a></li><li><a  href="lesson-06.html">Strings, Unicode, bytes, and parsing</a></li><li><a  href="lesson-07.html">Dictionaries, sets, and maintaining counts</a></li><li><a  href="lesson-08.html">Comprehensions, key functions, and sorting</a></li><li><a  href="lesson-09.html">Exceptions, context managers, and files</a></li><li><a  href="lesson-10.html">Iteration, generators, and lazy pipelines</a></li><li><a  href="lesson-11.html">Classes, dataclasses, and invariants</a></li><li><a  href="lesson-12.html">Modules, packages, environments, and imports</a></li><li><a  href="lesson-13.html">Type hints, protocols, and testable boundaries</a></li><li><a  href="lesson-14.html">Decorators, closures, and context protocols</a></li><li><a  href="lesson-15.html">Algorithms, queues, and graph traversal</a></li><li><a  href="lesson-16.html">Concurrency, asyncio, and task lifetime</a></li><li><a  href="lesson-17.html">Testing, debugging, and profiling</a></li><li><a  href="lesson-18.html">Descriptors and attribute lookup</a></li><li><a  href="lesson-19.html">Structured data and runtime validation</a></li></ol></details></aside><main id="content"><p class="eyebrow">Capstone</p><h1>Expense report CLI</h1><p class="lead">Parse a UTF-8 CSV file, validate expenses, and report exact currency totals by category with an optional month filter.</p><h2>Build and run</h2><pre tabindex="0"><code>python project/expenses.py project/sample.csv
+python project/expenses.py project/sample.csv --month 2026-01</code></pre><h2>Example result</h2><pre tabindex="0"><code>books	10.50
+food	5.20
+TOTAL	15.70
+books	10.50
+food	2.25
+TOTAL	12.75</code></pre><h2>Input contract</h2><p>The first row is exactly <code>date,category,amount</code>. Dates use canonical <code>YYYY-MM-DD</code> and must be real calendar dates. Categories begin with a lowercase letter and use up to 24 lowercase ASCII letters, digits, underscores, or dashes. Amounts are nonnegative decimals with one to eight whole digits and exactly two decimal places.</p><p>The optional filter uses an actual calendar month written <code>YYYY-MM</code>. Validate all input even when a record is outside the selected month. The report is tab-separated, ordered by category, and always ends with a <code>TOTAL</code> line.</p><h2>Build it in stages</h2><p>Start with <code>argparse</code> and use <code>csv.reader</code> with <code>newline=&#x27;&#x27;</code>, UTF-8 and strict parsing. Keep validation in a function returning a frozen dataclass. Include the physical CSV reader line number in errors. Separate aggregation from printing so malformed input never produces a partial report.</p><p>Represent currency as integer cents. Convert the incoming decimal digits into cents once and use <code>divmod</code> for formatting. This preserves arithmetic exactly with no floating-point rounding step.</p><h2>Trace and test</h2><p>January has 10.50 for books and 2.25 for food, or 12.75 total. Including February adds 2.95 to food. A nonexistent date gives a validation error even if its month would have been outside a requested filter.</p><p>For B bytes and U output categories, time is O(B + U log U) excluding string-comparison detail. Working memory is O(U + largest record). Add a descending-amount output option or design a signed refund policy.</p><details><summary>Read the complete source</summary><pre tabindex="0"><code>&quot;&quot;&quot;Summarize validated expenses as integer cents.&quot;&quot;&quot;
+import argparse
+import csv
+from dataclasses import dataclass
+from datetime import date
+from pathlib import Path
+import re
+import sys
+
+
+@dataclass(frozen=True)
+class Expense:
+    day: date
+    category: str
+    cents: int
+
+
+def parse_expense(fields: list[str]) -&gt; Expense:
+    if len(fields) != 3:
+        raise ValueError(&quot;expected three fields&quot;)
+    day_text, category, amount = fields
+    try:
+        day = date.fromisoformat(day_text)
+        if day.isoformat() != day_text:
+            raise ValueError
+    except ValueError:
+        raise ValueError(&quot;invalid date&quot;) from None
+    if not re.fullmatch(r&quot;[a-z][a-z0-9_-]{0,23}&quot;, category):
+        raise ValueError(&quot;invalid category&quot;)
+    if not re.fullmatch(r&quot;[0-9]{1,8}\.[0-9]{2}&quot;, amount):
+        raise ValueError(&quot;invalid amount&quot;)
+    dollars, cents = amount.split(&quot;.&quot;)
+    return Expense(day, category, int(dollars) * 100 + int(cents))
+
+
+def parse_month(text: str) -&gt; tuple[int, int]:
+    try:
+        if not re.fullmatch(r&quot;[0-9]{4}-[0-9]{2}&quot;, text):
+            raise ValueError
+        first_day = date.fromisoformat(text + &quot;-01&quot;)
+    except ValueError:
+        raise argparse.ArgumentTypeError(&quot;month must be YYYY-MM&quot;) from None
+    return first_day.year, first_day.month
+
+
+def summarize(path: Path, month: tuple[int, int] | None) -&gt; dict[str, int]:
+    totals: dict[str, int] = {}
+    with path.open(encoding=&quot;utf-8&quot;, newline=&quot;&quot;) as data:
+        rows = csv.reader(data, strict=True)
+        try:
+            if next(rows, None) != [&quot;date&quot;, &quot;category&quot;, &quot;amount&quot;]:
+                raise ValueError(&quot;expected header date,category,amount&quot;)
+            for fields in rows:
+                try:
+                    expense = parse_expense(fields)
+                except ValueError as error:
+                    raise ValueError(f&quot;line {rows.line_num}: {error}&quot;) from error
+                if month is None or (expense.day.year, expense.day.month) == month:
+                    totals[expense.category] = totals.get(expense.category, 0) + expense.cents
+        except csv.Error as error:
+            raise ValueError(f&quot;line {rows.line_num}: invalid CSV: {error}&quot;) from error
+    return totals
+
+
+def money(cents: int) -&gt; str:
+    whole, fractional = divmod(cents, 100)
+    return f&quot;{whole}.{fractional:02d}&quot;
+
+
+def main() -&gt; int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(&quot;path&quot;, type=Path)
+    parser.add_argument(&quot;--month&quot;, type=parse_month)
+    options = parser.parse_args()
+    try:
+        totals = summarize(options.path, options.month)
+    except (OSError, UnicodeError) as error:
+        print(f&quot;cannot read expenses: {error}&quot;, file=sys.stderr)
+        return 1
+    except ValueError as error:
+        print(error, file=sys.stderr)
+        return 1
+    for category, amount in sorted(totals.items()):
+        print(f&quot;{category}\t{money(amount)}&quot;)
+    print(f&quot;TOTAL\t{money(sum(totals.values()))}&quot;)
+    return 0
+
+
+if __name__ == &quot;__main__&quot;:
+    raise SystemExit(main())</code></pre></details><p><a href="https://github.com/Chirag711/python-language-complete-tutorial/tree/main/project">Open the project on GitHub</a></p></main></div>
+<footer><div class="frame">Course source and examples on <a href="https://github.com/Chirag711/python-language-complete-tutorial">GitHub</a>.</div></footer>
+</body></html>

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conditions, loops, and invariants | Python tutorial</title>
+<meta name="description" content="Learn Python from your first script through data structures, iterators, object design, concurrency, and a tested capstone.">
+<link rel="stylesheet" href="assets/course.css"><script src="assets/course.js" defer></script></head>
+<body class="python"><a class="skip" href="#content">Skip to content</a>
+<header class="top"><div class="frame"><a class="brand" href="index.html">Python<span> / Tutorial</span></a>
+<nav aria-label="Primary"><a href="index.html#curriculum">Lessons</a><a href="practice.html">Practice</a><a href="project.html">Capstone</a><a href="https://github.com/Chirag711/python-language-complete-tutorial">GitHub</a></nav></div></header>
+<div class="layout"><aside aria-label="Lesson navigation"><details open><summary>Course contents</summary><ol><li><a  href="lesson-01.html">First script and the Python execution model</a></li><li><a  href="lesson-02.html">Values, names, arithmetic, and truth</a></li><li><a aria-current=page href="lesson-03.html">Conditions, loops, and invariants</a></li><li><a  href="lesson-04.html">Functions, defaults, and scope</a></li><li><a  href="lesson-05.html">Sequences, slicing, and aliases</a></li><li><a  href="lesson-06.html">Strings, Unicode, bytes, and parsing</a></li><li><a  href="lesson-07.html">Dictionaries, sets, and maintaining counts</a></li><li><a  href="lesson-08.html">Comprehensions, key functions, and sorting</a></li><li><a  href="lesson-09.html">Exceptions, context managers, and files</a></li><li><a  href="lesson-10.html">Iteration, generators, and lazy pipelines</a></li><li><a  href="lesson-11.html">Classes, dataclasses, and invariants</a></li><li><a  href="lesson-12.html">Modules, packages, environments, and imports</a></li><li><a  href="lesson-13.html">Type hints, protocols, and testable boundaries</a></li><li><a  href="lesson-14.html">Decorators, closures, and context protocols</a></li><li><a  href="lesson-15.html">Algorithms, queues, and graph traversal</a></li><li><a  href="lesson-16.html">Concurrency, asyncio, and task lifetime</a></li><li><a  href="lesson-17.html">Testing, debugging, and profiling</a></li><li><a  href="lesson-18.html">Descriptors and attribute lookup</a></li><li><a  href="lesson-19.html">Structured data and runtime validation</a></li></ol></details></aside><main id="content"><p class="eyebrow">Lesson 3 of 19</p><h1>Conditions, loops, and invariants</h1><p class="lead">Use short-circuit guards, bounded ranges, and state-driven iteration.</p><h2>How it works</h2><p><code>if</code> and <code>elif</code> test Boolean expressions in order. <code>and</code> and <code>or</code> short-circuit and return an operand. <code>for</code> consumes an iterable. <code>range</code> excludes its upper bound. <code>while</code> continues only while its condition holds, and <code>break</code> exits the current loop.</p>
+<p>In trial division the absence of factors smaller than the current candidate is the loop invariant. <code>math.isqrt</code> returns a nonnegative integer floor of the square root without converting to a float.</p><h2>Run the example</h2><pre tabindex="0"><code>python examples/03.py</code></pre><pre tabindex="0"><code>from math import isqrt
+
+
+def prime(number: int) -&gt; bool:
+    if number &lt; 2:
+        return False
+    for divisor in range(2, isqrt(number) + 1):
+        if number % divisor == 0:
+            return False
+    return True
+
+
+if __name__ == &quot;__main__&quot;:
+    print(prime(9), prime(11))</code></pre><h3>Expected output</h3><pre tabindex="0"><code>False True</code></pre><h2>Trace the result</h2><p>For 9, candidate 2 fails and 3 succeeds. For 11, candidates 2 and 3 leave nonzero remainders so it is prime.</p><h2>A mistake to debug</h2><p>An upper bound of <code>isqrt(n)</code> in <code>range</code> excludes the square root itself. Perfect squares make this off-by-one error visible.</p><h2>Try it</h2><p>Trace 2, 25, and 29 and predict exactly which divisors will be tested.</p><p><a href="practice.html#p03">Open a worked problem</a> · <a href="https://github.com/Chirag711/python-language-complete-tutorial/blob/main/examples/03.py">View source on GitHub</a></p><nav class="pager" aria-label="Adjacent lessons"><a href="lesson-02.html">Previous lesson</a><a href="lesson-04.html">Next lesson</a></nav></main></div>
+<footer><div class="frame">Course source and examples on <a href="https://github.com/Chirag711/python-language-complete-tutorial">GitHub</a>.</div></footer>
+</body></html>

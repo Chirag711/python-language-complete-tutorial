@@ -1,0 +1,30 @@
+[
+  {
+    "title": "Descriptors and attribute lookup",
+    "summary": "Follow how reusable descriptors intercept reads and writes.",
+    "explain": [
+      "A descriptor is a class attribute whose value supplies methods such as `__get__`, `__set__`, or `__delete__`. Properties and bound methods use this machinery. A descriptor defining `__set__` or `__delete__` is a data descriptor and normally takes precedence over the instance dictionary for the same attribute name.",
+      "`__set_name__` receives the owning class and attribute name when a class is constructed. Generate a distinct private storage name for each declared descriptor. `__get__` receives `None` for the instance on a class-level read, so it can return the descriptor object itself for introspection."
+    ],
+    "trace": "Both assignments invoke the same validating descriptor method but use different backing names. The instance stores 4 and 7 separately, and reading both yields total 11.",
+    "trap": "A descriptor that stores the value on `self` shares that value across all owning instances. Store the value on the instance if each record needs its own state.",
+    "try": "Create two `Box` instances and prove that changing one width does not affect the other.",
+    "run": "python examples/18.py",
+    "out": "11",
+    "practice": 11
+  },
+  {
+    "title": "Structured data and runtime validation",
+    "summary": "Parse JSON at a boundary and validate shape separately from syntax.",
+    "explain": [
+      "`json.loads` parses JSON text into ordinary Python objects. A successfully parsed object might have an unexpected shape or inappropriate field values. Validate the root shape, required keys, field types, and domain ranges before constructing domain objects.",
+      "JSON booleans become Python `True` or `False`. Because `bool` subclasses `int`, an `isinstance(value, int)` check accepts them. Use `type(value) is int` when your data contract distinguishes a numeric quantity from a Boolean. Consider field and document size limits for production inputs."
+    ],
+    "trace": "The parsed dictionary has exactly the expected key and an integer within the domain. The resulting value is 12. A JSON Boolean in the same field fails the strict type test.",
+    "trap": "An annotation such as `dict[str, int]` does not convert or validate an already parsed dictionary. Keep the check close to the parsing boundary.",
+    "try": "Test a Boolean, extra key, float, empty object, and an array before accepting a record.",
+    "run": "python examples/19.py",
+    "out": "12",
+    "practice": 9
+  }
+]

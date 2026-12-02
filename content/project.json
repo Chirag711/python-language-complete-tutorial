@@ -1,0 +1,118 @@
+{
+  "title": "Expense report CLI",
+  "summary": "Parse a UTF-8 CSV file, validate expenses, and report exact currency totals by category with an optional month filter.",
+  "file": "project/expenses.py",
+  "run": "python project/expenses.py project/sample.csv\npython project/expenses.py project/sample.csv --month 2026-01",
+  "out": "books\t10.50\nfood\t5.20\nTOTAL\t15.70\nbooks\t10.50\nfood\t2.25\nTOTAL\t12.75",
+  "sections": [
+    [
+      "Input contract",
+      "The first row is exactly `date,category,amount`. Dates use canonical `YYYY-MM-DD` and must be real calendar dates. Categories begin with a lowercase letter and use up to 24 lowercase ASCII letters, digits, underscores, or dashes. Amounts are nonnegative decimals with one to eight whole digits and exactly two decimal places.",
+      "The optional filter uses an actual calendar month written `YYYY-MM`. Validate all input even when a record is outside the selected month. The report is tab-separated, ordered by category, and always ends with a `TOTAL` line."
+    ],
+    [
+      "Build it in stages",
+      "Start with `argparse` and use `csv.reader` with `newline=''`, UTF-8 and strict parsing. Keep validation in a function returning a frozen dataclass. Include the physical CSV reader line number in errors. Separate aggregation from printing so malformed input never produces a partial report.",
+      "Represent currency as integer cents. Convert the incoming decimal digits into cents once and use `divmod` for formatting. This preserves arithmetic exactly with no floating-point rounding step."
+    ],
+    [
+      "Trace and test",
+      "January has 10.50 for books and 2.25 for food, or 12.75 total. Including February adds 2.95 to food. A nonexistent date gives a validation error even if its month would have been outside a requested filter.",
+      "For B bytes and U output categories, time is O(B + U log U) excluding string-comparison detail. Working memory is O(U + largest record). Add a descending-amount output option or design a signed refund policy."
+    ]
+  ],
+  "tests": [
+    {
+      "file": {
+        "name": "expenses.csv",
+        "content": "date,category,amount\n2026-01-04,books,10.50\n2026-01-09,food,2.25\n2026-02-08,food,2.95\n"
+      },
+      "args": [
+        "expenses.csv"
+      ],
+      "stdout": "books\t10.50\nfood\t5.20\nTOTAL\t15.70\n"
+    },
+    {
+      "args": [
+        "expenses.csv",
+        "--month",
+        "2026-01"
+      ],
+      "stdout": "books\t10.50\nfood\t2.25\nTOTAL\t12.75\n"
+    },
+    {
+      "args": [
+        "expenses.csv",
+        "--month",
+        "2026-03"
+      ],
+      "stdout": "TOTAL\t0.00\n"
+    },
+    {
+      "file": {
+        "name": "exact.csv",
+        "content": "date,category,amount\n2024-02-29,a,0.10\n2024-02-29,a,0.20\n"
+      },
+      "args": [
+        "exact.csv"
+      ],
+      "stdout": "a\t0.30\nTOTAL\t0.30\n"
+    },
+    {
+      "file": {
+        "name": "day.csv",
+        "content": "date,category,amount\n2025-02-29,a,1.00\n"
+      },
+      "args": [
+        "day.csv",
+        "--month",
+        "2026-01"
+      ],
+      "stderr": "line 2: invalid date"
+    },
+    {
+      "file": {
+        "name": "bad.csv",
+        "content": "date,category,amount\n2026-01-01,ok,1.00\n2026-01-02,ok,0.1\n"
+      },
+      "args": [
+        "bad.csv"
+      ],
+      "stderr": "line 3: invalid amount"
+    },
+    {
+      "file": {
+        "name": "empty.csv",
+        "content": ""
+      },
+      "args": [
+        "empty.csv"
+      ],
+      "stderr": "expected header"
+    },
+    {
+      "file": {
+        "name": "quote.csv",
+        "content": "date,category,amount\n2026-01-01,\"book,1.00\n"
+      },
+      "args": [
+        "quote.csv"
+      ],
+      "stderr": "invalid CSV"
+    },
+    {
+      "args": [
+        "expenses.csv",
+        "--month",
+        "2026-13"
+      ],
+      "stderr": "month must be YYYY-MM"
+    },
+    {
+      "args": [
+        "missing.csv"
+      ],
+      "stderr": "cannot read expenses"
+    }
+  ]
+}

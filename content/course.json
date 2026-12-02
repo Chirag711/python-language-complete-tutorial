@@ -1,0 +1,14 @@
+{
+  "name": "Python",
+  "theme": "python",
+  "language": "python",
+  "baseline": "Python 3.11+",
+  "description": "Learn Python from your first script through data structures, iterators, object design, concurrency, and a tested capstone.",
+  "setup": "Install Python 3.11 or newer and check `python --version`. On installations that use `python3` or the Windows `py` launcher, substitute that command throughout. The course programs use the standard library.",
+  "start": "python examples/01.py",
+  "reference": "https://docs.python.org/3.11/tutorial/",
+  "solution": "practice/solutions.py",
+  "solution_output": "All practice checks passed",
+  "repo": "https://github.com/Chirag711/python-language-complete-tutorial",
+  "site": "https://chirag711.github.io/python-language-complete-tutorial/"
+}

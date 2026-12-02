@@ -1,0 +1,114 @@
+[
+  {
+    "title": "Iteration, generators, and lazy pipelines",
+    "summary": "Distinguish a reusable iterable from a one-pass iterator.",
+    "explain": [
+      "`iter(value)` requests an iterator, and `next(iterator)` advances it until `StopIteration`. A for loop uses this protocol automatically. A generator function suspends at `yield` while keeping its local state, letting the caller request one result at a time.",
+      "Lazy pipelines can process a large input with bounded extra memory, but the work occurs only when items are consumed. A generator is one-pass, so return a fresh generator or materialize once when multiple independent traversals are needed."
+    ],
+    "trace": "The first `next` yields 0. The subsequent list consumes 1 and 4. A final list sees an already exhausted generator.",
+    "trap": "Printing a generator object does not show its upcoming values. Consuming it for logging changes what a later operation sees.",
+    "try": "Write a generator that yields overlapping adjacent pairs without loading its whole input.",
+    "run": "python examples/10.py",
+    "out": "0 [1, 4] []",
+    "practice": 10
+  },
+  {
+    "title": "Classes, dataclasses, and invariants",
+    "summary": "Mix small methods with explicit mutability and construction rules.",
+    "explain": [
+      "A class defines attributes and behavior. An instance method receives `self`. A dataclass generates common methods from annotated fields. Use `field(default_factory=list)` when each instance needs its own mutable container.",
+      "`frozen=True` blocks normal assignment to dataclass attributes, but nested fields can still be mutable. Enforce construction invariants in `__post_init__`, and use composition when a class uses another object's behavior."
+    ],
+    "trace": "The validated point holds x=3 and y=4. The method multiplies each coordinate by itself and produces 25.",
+    "trap": "If a frozen dataclass must be a hash key, do not use a mutable equality-relevant field. Choose immutable representations such as tuples where appropriate.",
+    "try": "Add a method returning a translated point without modifying the original.",
+    "run": "python examples/11.py",
+    "out": "25",
+    "practice": 11
+  },
+  {
+    "title": "Modules, packages, environments, and imports",
+    "summary": "Keep imports predictable and make a project reproducible.",
+    "explain": [
+      "A module defines a namespace. A package groups modules, often with an `__init__.py`. Run a package entry point with `python -m package` and use the same interpreter to install dependencies with `python -m pip`. `python -m venv .venv` creates an isolated environment for project dependencies.",
+      "Imports can execute top-level code. Put network calls, argument parsing, and other entry actions inside a function. Test the importable functions directly. For package distribution, use `pyproject.toml` to describe metadata, supported interpreters, and build tooling."
+    ],
+    "trace": "The main block prints the last component of a path, which works across the supported desktop operating systems.",
+    "trap": "Naming your script `json.py` or `typing.py` may shadow the standard library module. Inspect `module.__file__` while debugging imports.",
+    "try": "Move the main function to one module and calling code to a second module. Confirm importing them produces no output.",
+    "run": "python examples/12.py",
+    "out": "sample.txt",
+    "practice": 12
+  },
+  {
+    "title": "Type hints, protocols, and testable boundaries",
+    "summary": "Expose structural requirements without enforcing a particular concrete class.",
+    "explain": [
+      "Type annotations support readers and optional static checkers, and Python does not enforce ordinary annotations at runtime. A `Protocol` describes methods or attributes an object needs to provide. This supports structural typing and test doubles.",
+      "Use `Sequence[T]` when you need indexing and length, and `Iterable[T]` when traversal is enough. Narrow unions with control flow such as `value is not None`. Runtime boundaries receiving untrusted data still need actual validation."
+    ],
+    "trace": "`Clock` accepts anything with the specified `now` method. The supplied object returns 7, so the formatted label contains that value.",
+    "trap": "A type hint for a nested structure does not check data loaded from JSON. Validate the shape and value constraints before use.",
+    "try": "Inject a fake clock that returns a sequence of values and test a caller that measures elapsed time.",
+    "run": "python examples/13.py",
+    "out": "time=7",
+    "practice": 13
+  },
+  {
+    "title": "Decorators, closures, and context protocols",
+    "summary": "Wrap behavior while preserving the underlying function's metadata.",
+    "explain": [
+      "A decorator is a callable that transforms a function or class at definition time. A function wrapper can keep the original callable in a closure. `functools.wraps` preserves metadata such as the name and provides `__wrapped__` for tools.",
+      "A context manager implements entry and exit around a block. `contextlib.contextmanager` can express this using a generator with one `yield`. Put cleanup in a `finally` block if it must run after a thrown exception."
+    ],
+    "trace": "The wrapper prints `calling`, delegates to `double`, and returns its result. The original function name remains available.",
+    "trap": "A wrapper that ignores keyword arguments or forgets to return the result changes the call contract. Forward both argument kinds and return what the original returns.",
+    "try": "Add a decorator that measures duration with `time.perf_counter`, including calls that raise.",
+    "run": "python examples/14.py",
+    "out": "calling\n6 double",
+    "practice": 16
+  },
+  {
+    "title": "Algorithms, queues, and graph traversal",
+    "summary": "Use binary-search boundaries and breadth-first traversal with realistic costs.",
+    "explain": [
+      "In a sorted sequence, `bisect_left` and `bisect_right` locate the interval occupied by a key in logarithmic comparisons. Inserting in the middle of a Python list still takes linear time because later references shift.",
+      "Breadth-first search uses a queue, not recursive calls. `collections.deque.popleft()` removes the front without shifting all elements. Mark each node when it is enqueued. For adjacency lists and expected constant-time visited lookup, BFS costs O(V+E)."
+    ],
+    "trace": "Node A discovers B and C at depth one. B finds D at depth two and C skips the already discovered D.",
+    "trap": "Changing `popleft` to `pop` changes the traversal to depth first. Track parents at first discovery to reconstruct one shortest path.",
+    "try": "Add an unreachable vertex and report its distance with an explicit sentinel.",
+    "run": "python examples/15.py",
+    "out": "[('A', 0), ('B', 1), ('C', 1), ('D', 2)]",
+    "practice": 15
+  },
+  {
+    "title": "Concurrency, asyncio, and task lifetime",
+    "summary": "Choose among asynchronous I/O, threads, and processes.",
+    "explain": [
+      "`async def` creates a coroutine function. Calling it creates a coroutine object. An event loop runs coroutines, which can suspend at `await`. `asyncio.TaskGroup` waits for its tasks on exit and cancels remaining tasks when a non-cancellation failure occurs.",
+      "Threads are useful for many blocking I/O workloads. For CPU-bound Python on conventional CPython builds with a GIL, a process pool can run independent work in separate processes, at the cost of startup and serialization. Keep blocking I/O or computation out of a shared asynchronous event loop."
+    ],
+    "trace": "The tasks suspend separately and both finish before the task-group context exits. Reading their results afterward gives 4 and 9 in the chosen print order.",
+    "trap": "Calling `time.sleep` inside a coroutine blocks that event loop thread. Use an async alternative or deliberately offload a blocking operation.",
+    "try": "Make one task raise inside a task group and observe how its sibling is cancelled.",
+    "run": "python examples/16.py",
+    "out": "4 9",
+    "practice": 14
+  },
+  {
+    "title": "Testing, debugging, and profiling",
+    "summary": "Verify contracts, isolate failures, and measure before optimizing.",
+    "explain": [
+      "Test empty input, singleton input, duplicates, malformed data, and relevant limit values. Include an expected result independent of the implementation. `unittest` provides assertions and discovery without third-party dependencies. For an interactive debugger use `breakpoint()` or `python -m pdb`.",
+      "Compare workloads with `timeit`, inspect function costs with `cProfile`, and distinguish execution time from memory use. An algorithm that rescans a list inside a loop can improve with a set, but choose the structure based on the real workload and its guarantees."
+    ],
+    "trace": "The checker exercises zero, negative inputs, and repeated values. It reports success only after the assertions pass.",
+    "trap": "The `-O` interpreter flag removes ordinary `assert` statements. Keep user input validation in normal code and use test-framework assertions for a durable test suite.",
+    "try": "Add a naive reference function and compare many small inputs against the optimized implementation.",
+    "run": "python examples/17.py",
+    "out": "checks passed",
+    "practice": 17
+  }
+]

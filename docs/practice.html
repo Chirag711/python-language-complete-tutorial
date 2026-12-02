@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice | Python tutorial</title>
+<meta name="description" content="Learn Python from your first script through data structures, iterators, object design, concurrency, and a tested capstone.">
+<link rel="stylesheet" href="assets/course.css"><script src="assets/course.js" defer></script></head>
+<body class="python"><a class="skip" href="#content">Skip to content</a>
+<header class="top"><div class="frame"><a class="brand" href="index.html">Python<span> / Tutorial</span></a>
+<nav aria-label="Primary"><a href="index.html#curriculum">Lessons</a><a href="practice.html">Practice</a><a href="project.html">Capstone</a><a href="https://github.com/Chirag711/python-language-complete-tutorial">GitHub</a></nav></div></header>
+<div class="layout"><aside aria-label="Lesson navigation"><details open><summary>Course contents</summary><ol><li><a  href="lesson-01.html">First script and the Python execution model</a></li><li><a  href="lesson-02.html">Values, names, arithmetic, and truth</a></li><li><a  href="lesson-03.html">Conditions, loops, and invariants</a></li><li><a  href="lesson-04.html">Functions, defaults, and scope</a></li><li><a  href="lesson-05.html">Sequences, slicing, and aliases</a></li><li><a  href="lesson-06.html">Strings, Unicode, bytes, and parsing</a></li><li><a  href="lesson-07.html">Dictionaries, sets, and maintaining counts</a></li><li><a  href="lesson-08.html">Comprehensions, key functions, and sorting</a></li><li><a  href="lesson-09.html">Exceptions, context managers, and files</a></li><li><a  href="lesson-10.html">Iteration, generators, and lazy pipelines</a></li><li><a  href="lesson-11.html">Classes, dataclasses, and invariants</a></li><li><a  href="lesson-12.html">Modules, packages, environments, and imports</a></li><li><a  href="lesson-13.html">Type hints, protocols, and testable boundaries</a></li><li><a  href="lesson-14.html">Decorators, closures, and context protocols</a></li><li><a  href="lesson-15.html">Algorithms, queues, and graph traversal</a></li><li><a  href="lesson-16.html">Concurrency, asyncio, and task lifetime</a></li><li><a  href="lesson-17.html">Testing, debugging, and profiling</a></li><li><a  href="lesson-18.html">Descriptors and attribute lookup</a></li><li><a  href="lesson-19.html">Structured data and runtime validation</a></li></ol></details></aside><main id="content"><h1>Logic-building practice</h1><p class="lead">Write a contract, trace the examples, and test a boundary case before opening the solution.</p><article class="problem" id="p01"><h2>P01 · Rectangle area</h2><p>Return the area of a rectangle with two integer sides in [0, 1000].</p><p><strong>Test cases</strong> (7, 4) → 28, (0, 4) → 0.</p><details><summary>Show hint</summary><p>Identify the operation and its maximum result before coding.</p></details><details><summary>Show worked solution</summary><p>A rectangle has height rows of width unit squares. Multiplication counts the total directly. The domain bound makes the largest result 1,000,000.</p><p>O(1) time and space.</p><pre tabindex="0"><code>def area(width: int, height: int) -&gt; int:
+    return width * height</code></pre><p><a href="https://github.com/Chirag711/python-language-complete-tutorial/blob/main/practice/solutions.py#L7">Open full solution file</a></p></details></article><article class="problem" id="p02"><h2>P02 · Split a duration</h2><p>Convert nonnegative seconds to hours, leftover minutes, and leftover seconds.</p><p><strong>Test cases</strong> 3661 → (1, 1, 1), 3599 → (0, 59, 59), 0 → (0, 0, 0).</p><details><summary>Show hint</summary><p>Find the quotient and remainder at each step.</p></details><details><summary>Show worked solution</summary><p>A quotient counts whole units. After dividing by 3600, only the remainder can contribute to minutes. Using modulo 60 leaves seconds in [0, 60). Use <code>divmod</code> to obtain quotient and remainder together.</p><p>O(1) time and space for fixed-width inputs.</p><pre tabindex="0"><code>def duration(seconds: int) -&gt; tuple[int, int, int]:
+    hours, remaining = divmod(seconds, 3600)
+    minutes, seconds = divmod(remaining, 60)
+    return hours, minutes, seconds</code></pre><p><a href="https://github.com/Chirag711/python-language-complete-tutorial/blob/main/practice/solutions.py#L12">Open full solution file</a></p></details></article><article class="problem" id="p03"><h2>P03 · Prime check</h2><p>Decide whether an integer is prime. Values below two are outside the prime domain.</p><p><strong>Test cases</strong> -7 and 1 are false. 2 and 29 are true. 25 is false.</p><details><summary>Show hint</summary><p>Factor pairs constrain the search boundary.</p></details><details><summary>Show worked solution</summary><p>Any composite positive number has a factor at most its square root. Trial division rejects it at the first zero remainder. Testing through the square root handles perfect squares. Use <code>math.isqrt</code> for the exact bound.</p><p>O(sqrt(n)) divisibility tests and O(1) extra storage.</p><pre tabindex="0"><code>def prime(number: int) -&gt; bool:
+    return number &gt;= 2 and all(number % d for d in range(2, isqrt(number) + 1))</code></pre><p><a href="https://github.com/Chirag711/python-language-complete-tutorial/blob/main/practice/solutions.py#L19">Open full solution file</a></p></details></article><article class="problem" id="p04"><h2>P04 · Greatest common divisor</h2><p>Implement GCD for two nonnegative integers. Define GCD(0, 0) as zero.</p><p><strong>Test cases</strong> (48, 18) → 6, (0, 7) → 7.</p><details><summary>Show hint</summary><p>Replacing one argument with the remainder preserves common factors.</p></details><details><summary>Show worked solution</summary><p>From a = qb + r, any divisor common to a and b divides r, and any divisor common to b and r divides a. Each step shrinks the second argument until it is zero.</p><p>O(log(min(a,b))) steps when both inputs are positive, O(1) iterative storage.</p><pre tabindex="0"><code>def gcd(a: int, b: int) -&gt; int:
+    while b:
+        a, b = b, a % b
+    return a</code></pre><p><a href="https://github.com/Chirag711/python-language-complete-tutorial/blob/main/practice/solutions.py#L24">Open full solution file</a></p></details></article><article class="problem" id="p05"><h2>P05 · Rotate left</h2><p>Return a sequence rotated left by a nonnegative number of steps. Empty sequences are valid.</p><p><strong>Test cases</strong> [1,2,3,4,5], k=7 → [3,4,5,1,2]. Empty stays empty.</p><details><summary>Show hint</summary><p>Reduce steps modulo length after handling empty input.</p></details><details><summary>Show worked solution</summary><p>Only the remainder of k divided by the sequence length matters. Copy the suffix starting at that offset followed by the old prefix. This leaves the input untouched.</p><p>O(n) time and O(n) output storage.</p><pre tabindex="0"><code>def rotate(values: list[int], steps: int) -&gt; list[int]:
+    if not values:
+        return []
+    cut = steps % len(values)
+    return values[cut:] + values[:cut]</code></pre><p><a href="https://github.com/Chirag711/python-language-complete-tutorial/blob/main/practice/solutions.py#L31">Open full solution file</a></p></details></article><article class="problem" id="p06"><h2>P06 · ASCII palindrome</h2><p>Compare ASCII letters and digits ignoring case and skipping other characters. Assume ASCII input.</p><p><strong>Test cases</strong> &quot;A man, a plan, a canal: Panama!&quot; is true. &quot;ab&quot; is false. Empty is true.</p><details><summary>Show hint</summary><p>Use two indexes and process characters from the outside in.</p></details><details><summary>Show worked solution</summary><p>Skip ignored bytes on the appropriate side. When both characters are relevant, compare lowercase forms, then shrink the remaining interval. Any mismatch disproves the palindrome. Use <code>isalnum</code> and <code>lower</code> under the explicit ASCII contract.</p><p>O(n) time and O(1) working storage.</p><pre tabindex="0"><code>def palindrome(text: str) -&gt; bool:
+    left, right = 0, len(text) - 1
+    while left &lt; right:
+        if not text[left].isalnum():
+            left += 1
+        elif not text[right].isalnum():
+            right -= 1
+        elif text[left].lower() != text[right].lower():
+            return False
+        else:
+            left, right = left + 1, right - 1
+    return True</code></pre><p><a href="https://github.com/Chirag711/python-language-complete-tutorial/blob/main/practice/solutions.py#L39">Open full solution file</a></p></details></article><article class="problem" id="p07"><h2>P07 · Frequency map</h2><p>Count how often each string appears in a sequence of tokens.</p><p><strong>Test cases</strong> [pear, apple, apple] gives apple=2 and pear=1. Empty gives an empty map.</p><details><summary>Show hint</summary><p>A missing key starts at zero.</p></details><details><summary>Show worked solution</summary><p>Preserve the invariant that each stored count equals the number of its appearances in the processed prefix. Increment only the bucket for the current token. Use a normal dictionary with <code>get</code> or a <code>Counter</code>.</p><p>O(n) expected time and O(u) storage with hashing for u distinct keys, excluding string hashing costs.</p><pre tabindex="0"><code>def frequencies(words: Iterable[str]) -&gt; dict[str, int]:
+    result: dict[str, int] = {}
+    for word in words:
+        result[word] = result.get(word, 0) + 1
+    return result</code></pre><p><a href="https://github.com/Chirag711/python-language-complete-tutorial/blob/main/practice/solutions.py#L54">Open full solution file</a></p></details></article><article class="problem" id="p08"><h2>P08 · Stable priority order</h2><p>Order jobs by ascending priority and keep the original relative order for jobs of equal priority.</p><p><strong>Test cases</strong> [(2,Pear),(1,Apple),(2,Plum)] → Apple, Pear, Plum.</p><details><summary>Show hint</summary><p>Use a stable sort with a key or strict comparison on priority alone.</p></details><details><summary>Show worked solution</summary><p>Stable sorting preserves relative order among equivalent keys. Comparing names as a tie-break would change the contract. Copy the sequence if the caller retains ownership of its original order. Use a key function with Python&#x27;s stable <code>sorted</code>.</p><p>O(n log n) comparisons for ordinary stable merge-style sorting. Output storage is O(n).</p><pre tabindex="0"><code>def order_jobs(jobs: list[tuple[int, str]]) -&gt; list[tuple[int, str]]:
+    return sorted(jobs, key=lambda job: job[0])</code></pre><p><a href="https://github.com/Chirag711/python-language-complete-tutorial/blob/main/practice/solutions.py#L62">Open full solution file</a></p></details></article><article class="problem" id="p09"><h2>P09 · Strict numeric field</h2><p>Parse one signed ASCII decimal integer in the range [-32768, 32767]. Permit a leading minus only. Reject anything else.</p><p><strong>Test cases</strong> &quot;-32768&quot; and &quot;42&quot; succeed. &quot;+1&quot;, &quot;1x&quot;, and &quot;32768&quot; fail.</p><details><summary>Show hint</summary><p>Validate the complete token and check the range before returning.</p></details><details><summary>Show worked solution</summary><p>A parser that accepts a numeric prefix alone would accept entries such as 1x. Check every relevant character or require the library parser to consume the full input, then check the application range. Use <code>re.fullmatch</code> to reject extra bytes and bound the decimal string without converting huge values.</p><p>O(n) time. Working space depends on the parser and string representation.</p><pre tabindex="0"><code>def parse_field(text: str) -&gt; int | None:
+    if not re.fullmatch(r&quot;-?[0-9]+&quot;, text):
+        return None
+    negative = text.startswith(&quot;-&quot;)
+    digits = text.removeprefix(&quot;-&quot;).lstrip(&quot;0&quot;) or &quot;0&quot;
+    if len(digits) &gt; 5:
+        return None
+    value = int(digits) * (-1 if negative else 1)
+    return value if -32768 &lt;= value &lt;= 32767 else None</code></pre><p><a href="https://github.com/Chirag711/python-language-complete-tutorial/blob/main/practice/solutions.py#L67">Open full solution file</a></p></details></article><article class="problem" id="p10"><h2>P10 · Adjacent pairs</h2><p>Return the neighboring pairs of a finite sequence in order. Do not wrap the last item to the first.</p><p><strong>Test cases</strong> [2,4,6] → [(2,4),(4,6)]. Zero or one item gives no pairs.</p><details><summary>Show hint</summary><p>Start with the first item, then pair each next item with its predecessor.</p></details><details><summary>Show worked solution</summary><p>The pair ending at position i has left element i-1 and right element i. The bounds ensure both exist. Every index other than zero yields exactly one pair.</p><p>O(n) time and O(n) output storage.</p><pre tabindex="0"><code>def adjacent(values: Iterable[int]) -&gt; list[tuple[int, int]]:
+    items = iter(values)
+    previous = next(items, None)
+    if previous is None:
+        return []
+    result = []
+    for item in items:
+        result.append((previous, item))
+        previous = item
+    return result</code></pre><p><a href="https://github.com/Chirag711/python-language-complete-tutorial/blob/main/practice/solutions.py#L79">Open full solution file</a></p></details></article><article class="problem" id="p11"><h2>P11 · Bounded counter</h2><p>Implement a counter whose initial value is zero and whose increments fail when its nonnegative limit is reached.</p><p><strong>Test cases</strong> Limit 2 gives true, true, false and value 2. Limit 0 immediately rejects.</p><details><summary>Show hint</summary><p>Make the limit a construction invariant and check before updating.</p></details><details><summary>Show worked solution</summary><p>With 0 &lt;= count &lt;= limit initially and an update allowed only when count &lt; limit, every successful increment preserves the invariant. A rejection changes nothing. Store the count as an implementation attribute and expose a read-only <code>value</code> property.</p><p>O(1) time per increment and O(1) storage.</p><pre tabindex="0"><code>class BoundedCounter:
+    def __init__(self, limit: int):
+        if limit &lt; 0:
+            raise ValueError(&quot;negative limit&quot;)
+        self._limit = limit
+        self._value = 0
+
+    @property
+    def value(self) -&gt; int:
+        return self._value
+
+    def increment(self) -&gt; bool:
+        if self._value == self._limit:
+            return False
+        self._value += 1
+        return True</code></pre><p><a href="https://github.com/Chirag711/python-language-complete-tutorial/blob/main/practice/solutions.py#L92">Open full solution file</a></p></details></article><article class="problem" id="p12"><h2>P12 · Merge sorted runs</h2><p>Merge two sorted integer sequences, taking from the left run on equality.</p><p><strong>Test cases</strong> [1,3,8] and [2,3] → [1,2,3,3,8]. Merging with an empty run copies the other.</p><details><summary>Show hint</summary><p>The smallest remaining item is one of the current heads.</p></details><details><summary>Show worked solution</summary><p>Each step consumes exactly one item. When a run is exhausted, the other run&#x27;s remainder is already ordered. Taking from the left at ties preserves conceptual identity across equal keys.</p><p>O(n+m) time and O(n+m) output storage.</p><pre tabindex="0"><code>def merge(left: list[int], right: list[int]) -&gt; list[int]:
+    i = j = 0
+    result = []
+    while i &lt; len(left) and j &lt; len(right):
+        if left[i] &lt;= right[j]:
+            result.append(left[i])
+            i += 1
+        else:
+            result.append(right[j])
+            j += 1
+    while i &lt; len(left):
+        result.append(left[i])
+        i += 1
+    while j &lt; len(right):
+        result.append(right[j])
+        j += 1
+    return result</code></pre><p><a href="https://github.com/Chirag711/python-language-complete-tutorial/blob/main/practice/solutions.py#L111">Open full solution file</a></p></details></article><article class="problem" id="p13"><h2>P13 · Lower bound</h2><p>Return the first index whose sorted value is at least a key, or length if all entries are smaller.</p><p><strong>Test cases</strong> [1,3,3,8], key 3 → 1. Key 9 → 4. Empty → 0.</p><details><summary>Show hint</summary><p>Keep an unknown interval bounded by known smaller and known large-enough regions.</p></details><details><summary>Show worked solution</summary><p>When the midpoint is smaller, exclude it and everything before it. Otherwise it may be the answer, so move the upper boundary to it. The final empty interval has one insertion position.</p><p>O(log n) time and O(1) space.</p><pre tabindex="0"><code>def lower_bound(values: list[int], key: int) -&gt; int:
+    low, high = 0, len(values)
+    while low &lt; high:
+        middle = low + (high - low) // 2
+        if values[middle] &lt; key:
+            low = middle + 1
+        else:
+            high = middle
+    return low</code></pre><p><a href="https://github.com/Chirag711/python-language-complete-tutorial/blob/main/practice/solutions.py#L131">Open full solution file</a></p></details></article><article class="problem" id="p14"><h2>P14 · Maximum subarray</h2><p>Find the greatest sum of a nonempty contiguous span. Inputs contain at most 1000 values in [-1000,1000]. Reject empty input.</p><p><strong>Test cases</strong> [-8,-3,-5] → -3. [-2,1,-3,4,-1,2,1,-5,4] → 6.</p><details><summary>Show hint</summary><p>Track the best sum ending at the current position.</p></details><details><summary>Show worked solution</summary><p>The best span ending here either starts here or extends the best span ending at the previous element. Compare both and track the best seen. Initializing from the first element preserves all-negative answers.</p><p>O(n) time and O(1) working storage.</p><pre tabindex="0"><code>def max_subarray(values: list[int]) -&gt; int:
+    if not values:
+        raise ValueError(&quot;expected a nonempty sequence&quot;)
+    ending = best = values[0]
+    for index in range(1, len(values)):
+        value = values[index]
+        ending = max(value, ending + value)
+        best = max(best, ending)
+    return best</code></pre><p><a href="https://github.com/Chirag711/python-language-complete-tutorial/blob/main/practice/solutions.py#L143">Open full solution file</a></p></details></article><article class="problem" id="p15"><h2>P15 · Shortest unweighted path</h2><p>Find the minimum number of directed edges from a valid source vertex to a valid target. Vertices use zero-based contiguous indexes.</p><p><strong>Test cases</strong> With 0→1, 0→2, 1→3, 2→3, the distance 0→3 is 2. An unreachable target yields -1.</p><details><summary>Show hint</summary><p>Use a queue and mark when entering the frontier.</p></details><details><summary>Show worked solution</summary><p>Breadth-first search handles all vertices at depth d before any at depth d+1. The first recorded distance is therefore minimal. Marking on discovery prevents duplication even in cycles.</p><p>O(V+E) time and O(V) additional storage.</p><pre tabindex="0"><code>def shortest_hops(graph: list[list[int]], source: int, target: int) -&gt; int:
+    pending = deque([source])
+    distance = [-1] * len(graph)
+    distance[source] = 0
+    while pending:
+        node = pending.popleft()
+        if node == target:
+            return distance[node]
+        for neighbor in graph[node]:
+            if distance[neighbor] == -1:
+                distance[neighbor] = distance[node] + 1
+                pending.append(neighbor)
+    return -1</code></pre><p><a href="https://github.com/Chirag711/python-language-complete-tutorial/blob/main/practice/solutions.py#L155">Open full solution file</a></p></details></article><article class="problem" id="p16"><h2>P16 · Balanced brackets</h2><p>Accept strings of (), [], and {} only when every bracket is correctly matched and nested. Other characters are invalid.</p><p><strong>Test cases</strong> &quot;([]{})&quot; and empty pass. &quot;([)]&quot;, &quot;]&quot;, and &quot;x&quot; fail.</p><details><summary>Show hint</summary><p>Keep unmatched openings in stack order.</p></details><details><summary>Show worked solution</summary><p>The most recent unmatched opening must match the current closer. Failure occurs on an empty stack or wrong opener. Remaining openings at the end also mean failure.</p><p>O(n) time and O(n) worst-case storage.</p><pre tabindex="0"><code>def balanced(text: str) -&gt; bool:
+    matches = {&quot;)&quot;: &quot;(&quot;, &quot;]&quot;: &quot;[&quot;, &quot;}&quot;: &quot;{&quot;}
+    pending: list[str] = []
+    for char in text:
+        if char in &quot;([{&quot;:
+            pending.append(char)
+        elif not pending or pending.pop() != matches.get(char):
+            return False
+    return not pending</code></pre><p><a href="https://github.com/Chirag711/python-language-complete-tutorial/blob/main/practice/solutions.py#L171">Open full solution file</a></p></details></article><article class="problem" id="p17"><h2>P17 · Longest unique window</h2><p>Return the length of the longest substring of distinct ASCII characters.</p><p><strong>Test cases</strong> &quot;abba&quot; → 2, &quot;abcabcbb&quot; → 3, empty → 0.</p><details><summary>Show hint</summary><p>For a repeated character, move the left boundary beyond its previous in-window position.</p></details><details><summary>Show worked solution</summary><p>Track the latest position of each character. Advance the left end only if the prior position is still within the current window. Never move the left boundary backward. A dictionary can map characters to the boundary after their latest occurrence.</p><p>O(n) time with constant alphabet storage for ASCII.</p><pre tabindex="0"><code>def longest_unique(text: str) -&gt; int:
+    after: dict[str, int] = {}
+    left = best = 0
+    for right, char in enumerate(text):
+        left = max(left, after.get(char, 0))
+        best = max(best, right + 1 - left)
+        after[char] = right + 1
+    return best</code></pre><p><a href="https://github.com/Chirag711/python-language-complete-tutorial/blob/main/practice/solutions.py#L183">Open full solution file</a></p></details></article><article class="problem" id="p18"><h2>P18 · Top frequencies</h2><p>Report up to k different strings by descending count, then ascending lexical order. k is nonnegative.</p><p><strong>Test cases</strong> [a,b,b,c,c,a,d], k=2 gives [a,b]. k=0 yields empty.</p><details><summary>Show hint</summary><p>Count first, then sort the distinct keys with a tie-break.</p></details><details><summary>Show worked solution</summary><p>Frequency descending and name ascending define a deterministic result independent of hash-table iteration order. Slicing or stopping at k leaves at most the requested number of keys.</p><p>O(n + u log u) expected time and O(u) storage for u distinct keys, excluding string comparison and hashing costs.</p><pre tabindex="0"><code>def top_words(words: Iterable[str], k: int) -&gt; list[str]:
+    counts = Counter(words)
+    return sorted(counts, key=lambda word: (-counts[word], word))[:k]</code></pre><p><a href="https://github.com/Chirag711/python-language-complete-tutorial/blob/main/practice/solutions.py#L194">Open full solution file</a></p></details></article><article class="problem" id="p19"><h2>P19 · Merge closed intervals</h2><p>Merge overlapping closed intervals whose start is no greater than their end. A shared endpoint counts as an overlap.</p><p><strong>Test cases</strong> [(1,3),(3,5),(7,8)] → [(1,5),(7,8)]. Empty yields empty.</p><details><summary>Show hint</summary><p>Sort by start, then compare against the output&#x27;s final interval.</p></details><details><summary>Show worked solution</summary><p>After sorting, the output is a list of ordered, non-overlapping intervals. Extend its final interval for overlapping input, preserving the larger end. Otherwise append a new interval.</p><p>O(n log n) time and O(n) output storage.</p><pre tabindex="0"><code>def merge_intervals(intervals: Iterable[tuple[int, int]]) -&gt; list[tuple[int, int]]:
+    result: list[tuple[int, int]] = []
+    for start, end in sorted(intervals):
+        if not result or start &gt; result[-1][1]:
+            result.append((start, end))
+        else:
+            old_start, old_end = result[-1]
+            result[-1] = old_start, max(old_end, end)
+    return result</code></pre><p><a href="https://github.com/Chirag711/python-language-complete-tutorial/blob/main/practice/solutions.py#L200">Open full solution file</a></p></details></article><article class="problem" id="p20"><h2>P20 · Least recently used cache</h2><p>Build a fixed-capacity cache for integer keys and values. Reads promote entries. Writes update or promote existing keys. At capacity, evict the oldest key. A zero-capacity cache stores nothing.</p><p><strong>Test cases</strong> With capacity 2, put keys 1 and 2, read 1, put 3. Key 2 must be absent.</p><details><summary>Show hint</summary><p>Combine fast lookup with a list of recency, or a built-in ordered map supporting the same operations.</p></details><details><summary>Show worked solution</summary><p>Keep entries ordered from most recent to least recent, or the reverse if using an access-ordered map. Promotion changes recency but preserves count. Eviction ensures the visible cache holds at most its configured capacity when the operation returns. Use <code>OrderedDict.move_to_end</code> to promote a key and <code>popitem(last=False)</code> to evict the least recent.</p><p>O(1) expected time per operation using hashing and linked recency, with O(capacity) storage.</p><pre tabindex="0"><code>class Lru:
+    def __init__(self, capacity: int):
+        if capacity &lt; 0:
+            raise ValueError(&quot;negative capacity&quot;)
+        self._capacity = capacity
+        self._entries: OrderedDict[int, int] = OrderedDict()
+
+    def get(self, key: int) -&gt; int | None:
+        if key not in self._entries:
+            return None
+        self._entries.move_to_end(key)
+        return self._entries[key]
+
+    def put(self, key: int, value: int) -&gt; None:
+        if not self._capacity:
+            return
+        if key in self._entries:
+            self._entries.move_to_end(key)
+        elif len(self._entries) == self._capacity:
+            self._entries.popitem(last=False)
+        self._entries[key] = value</code></pre><p><a href="https://github.com/Chirag711/python-language-complete-tutorial/blob/main/practice/solutions.py#L212">Open full solution file</a></p></details></article></main></div>
+<footer><div class="frame">Course source and examples on <a href="https://github.com/Chirag711/python-language-complete-tutorial">GitHub</a>.</div></footer>
+</body></html>
