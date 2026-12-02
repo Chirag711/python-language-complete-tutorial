@@ -1,0 +1,60 @@
+[
+  {
+    "id": "arrays",
+    "title": "1. Dynamic lists and typed arrays",
+    "notes": [
+      "In CPython, a `list` uses a resizable contiguous array of references to objects. Indexing jumps directly to a slot. Inserting in the middle shifts later references one place right. Deleting from the middle shifts references left. Slicing creates a new list of references, so nested mutable values remain shared.",
+      "Appending usually occupies a spare slot. Expanding storage may move all existing references. When a dynamic array grows geometrically, the resizing work spreads over many appends. Doubling illustrates the proof: adding 1 + 2 + 4 + … up to the last resize gives a linear total, or amortized O(1) per append. CPython uses its own growth policy.",
+      "`array.array` stores fixed-type values compactly. A typecode chooses the representation, and `itemsize` reports bytes per element. `array('i')` uses the native C signed integer representation. A typed array can resize, and storing incompatible objects is an error. Define an explicit format when writing portable binary files."
+    ],
+    "trace": "index       0   1   2   3\nstart      10  20  30\ninsert 15  10  15  20  30\npop(2)     10  15  30",
+    "code": "sequences",
+    "explanation": [
+      "`insert(1, 15)` places `15` before old index 1 and moves `20` to index 2. `pop(2)` removes `20` and closes the gap. Appending at the end avoids shifting later positions.",
+      "`readings[1] += 2` reads `105` and stores `107` in the same position. `tolist()` builds a separate list for the demonstration."
+    ]
+  },
+  {
+    "id": "singly-linked-list",
+    "title": "2. Singly linked lists",
+    "notes": [
+      "A node stores a value and its `next` reference. The list tracks a head, tail, and count. Both endpoints are `None` when empty. In a nonempty list, `tail.next` is `None`, and the count equals the number of nodes reachable from the head.",
+      "Prepending gives the new node the old head as its successor. Appending with a stored tail links the old tail to the new node in O(1). To remove by value, scan with references to both the current and previous nodes. Their links determine how to reconnect the list once the first equal value is found.",
+      "Finding a position or value costs O(n) in the worst case. Even if you already hold a reference to a node, unlinking it can still require finding its predecessor."
+    ],
+    "trace": "Before: head -> [10] -> [20] -> [30] -> None\nAfter:  head -> [10] --------> [30] -> None\n                              ^ tail",
+    "code": "singly",
+    "explanation": [
+      "`remove_first` uses `is` to recognize the tail. Two different nodes can hold equal values while occupying distinct positions. Removing the only node clears both endpoints.",
+      "`reverse` preserves a reversed prefix and an untouched suffix. Save `following = current.next` before rewiring the current node. The last processed node becomes the head, and the old head becomes the tail. The method takes O(n) time and O(1) extra space."
+    ]
+  },
+  {
+    "id": "doubly-linked-list",
+    "title": "3. Doubly linked lists",
+    "notes": [
+      "Each node stores both `previous` and `next`. If A and B are neighbors in that order, `A.next` is B and `B.previous` is A. The head has no predecessor and the tail has no successor.",
+      "Removing a middle node links its two neighbors to each other. Removing an endpoint updates an external head or tail reference. A singleton needs both changes. These two links enable O(1) removal once the node is known, with an extra reference per node."
+    ],
+    "trace": "Before: None <- [A] <-> [B] <-> [C] -> None\nAfter:  None <- [A] <---------> [C] -> None\n                A.next = C, C.previous = A",
+    "code": "doubly",
+    "explanation": [
+      "`_unlink` saves both neighbors and then updates their links. `pop`, `pop_left`, and `remove_first` share that code. Removal by value still incurs a scan.",
+      "`__reversed__` starts at the tail and follows `previous`. Checking both directions after an unlink can reveal a one-sided update."
+    ]
+  },
+  {
+    "id": "circular-linked-list",
+    "title": "4. Circular linked lists",
+    "notes": [
+      "The last node is `tail`, and `tail.next` identifies the head. A singleton points to itself. Following links in a nonempty circular list never reaches `None`, so the example yields exactly the recorded number of nodes.",
+      "Append inserts a node between the current tail and head, then records the new tail. Removing the front reconnects the tail to the second node. If the head and tail are the same, removal clears the tail. A circular list is useful when a sequence of turns repeatedly returns to the first item."
+    ],
+    "trace": "Empty: tail = None\nOne:   tail -> [A] --next--> [A]\nThree: tail -> [C] -> [A] -> [B] -> [C] ...\n                    ^ head",
+    "code": "circular",
+    "explanation": [
+      "`append` changes at most two links. `pop_front` handles the last item with an identity check and detaches the removed node. Both take O(1) time.",
+      "Public iteration presents a finite sequence from head to tail, while the internal links form a cycle. The ring queue later in the guide wraps array indexes instead."
+    ]
+  }
+]

@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linear data structures in Python | Python tutorial</title>
+<meta name="description" content="Learn Python from your first script through data structures, iterators, object design, concurrency, and a tested capstone.">
+<link rel="stylesheet" href="assets/course.css"><link rel="stylesheet" href="assets/linear-guide.css"><script src="assets/course.js" defer></script></head>
+<body class="python"><a class="skip" href="#content">Skip to content</a>
+<header class="top"><div class="frame"><a class="brand" href="index.html">Python<span> / Tutorial</span></a>
+<nav aria-label="Primary"><a href="index.html#curriculum">Lessons</a><a href="practice.html">Practice</a><a href="project.html">Capstone</a><a href="https://github.com/Chirag711/python-language-complete-tutorial">GitHub</a></nav></div></header>
+<div class="layout"><aside aria-label="Lesson navigation"><details open><summary>Course contents</summary><ol><li><a  href="lesson-01.html">First script and the Python execution model</a></li><li><a  href="lesson-02.html">Values, names, arithmetic, and truth</a></li><li><a  href="lesson-03.html">Conditions, loops, and invariants</a></li><li><a  href="lesson-04.html">Functions, defaults, and scope</a></li><li><a  href="lesson-05.html">Sequences, slicing, and aliases</a></li><li><a  href="lesson-06.html">Strings, Unicode, bytes, and parsing</a></li><li><a  href="lesson-07.html">Dictionaries, sets, and maintaining counts</a></li><li><a  href="lesson-08.html">Comprehensions, key functions, and sorting</a></li><li><a  href="lesson-09.html">Exceptions, context managers, and files</a></li><li><a  href="lesson-10.html">Iteration, generators, and lazy pipelines</a></li><li><a  href="lesson-11.html">Classes, dataclasses, and invariants</a></li><li><a  href="lesson-12.html">Modules, packages, environments, and imports</a></li><li><a  href="lesson-13.html">Type hints, protocols, and testable boundaries</a></li><li><a  href="lesson-14.html">Decorators, closures, and context protocols</a></li><li><a  href="lesson-15.html">Algorithms, queues, and graph traversal</a></li><li><a  href="lesson-16.html">Concurrency, asyncio, and task lifetime</a></li><li><a  href="lesson-17.html">Testing, debugging, and profiling</a></li><li><a  href="lesson-18.html">Descriptors and attribute lookup</a></li><li><a  href="lesson-19.html">Structured data and runtime validation</a></li></ol></details></aside><main id="content"><p class="eyebrow">Study guide</p><h1>Linear data structures in Python</h1><p class="lead">Learn how Python stores and processes ordered data. Trace index shifts, node links, stack and queue operations, and a circular buffer before stepping through the runnable code.</p><p>A linear data structure organizes elements in one logical sequence. The items can be visited in order from a chosen starting position. A list gives access by index, a linked list connects nodes, and a stack or a queue defines which end you may change. Equal values can occupy distinct positions.</p><p>Separate the interface from the storage. FIFO defines a queue&#x27;s behavior. Both <code>collections.deque</code> and a fixed-capacity array with wraparound indices can implement it. Their capacity and storage differ while the removal order is the same.</p><p>Use n for the number of elements and k for fixed buffer capacity. O(1) means the amount of work does not grow with n. An amortized bound spreads total work across many operations and allows an individual operation to be more expensive. Costs below assume constant-time comparison of two values.</p><nav aria-label="In this guide"><h2>In this guide</h2><ul><li><a href="#arrays">1. Dynamic lists and typed arrays</a></li><li><a href="#singly-linked-list">2. Singly linked lists</a></li><li><a href="#doubly-linked-list">3. Doubly linked lists</a></li><li><a href="#circular-linked-list">4. Circular linked lists</a></li><li><a href="#stacks">5. Stacks: last in, first out (LIFO)</a></li><li><a href="#queues">6. Queues: first in, first out (FIFO)</a></li><li><a href="#deques">7. Double-ended queues (deques)</a></li><li><a href="#ring-buffer">8. Circular queue and ring-buffer indexing</a></li><li><a href="#complexity">Complexity comparison</a></li><li><a href="#exercises">Worked practice</a></li></ul></nav><h2 id="run">Run the examples</h2><pre tabindex="0"><code>python -m guides.linear_structures</code></pre><p><a href="https://github.com/Chirag711/python-language-complete-tutorial/blob/main/guides/linear_structures.py">Open the complete Python file</a></p><details><summary>Expected output</summary><pre tabindex="0"><code>list / array: [10, 15, 30] [100, 107, 110]
+singly reversed: [30, 20, 10]
+doubly reversed traversal: [&#x27;C&#x27;, &#x27;A&#x27;]
+circular front: A | remaining: [&#x27;B&#x27;, &#x27;C&#x27;]
+stack vs queue: B A
+deque: (&#x27;A&#x27;, &#x27;D&#x27;, [&#x27;B&#x27;, &#x27;C&#x27;])
+ring after wrap: [&#x27;B&#x27;, &#x27;C&#x27;, &#x27;D&#x27;]
+balanced brackets: True
+sliding maxima: [7, 7, 8]</code></pre></details><h2 id="arrays">1. Dynamic lists and typed arrays</h2><p>In CPython, a <code>list</code> uses a resizable contiguous array of references to objects. Indexing jumps directly to a slot. Inserting in the middle shifts later references one place right. Deleting from the middle shifts references left. Slicing creates a new list of references, so nested mutable values remain shared.</p><p>Appending usually occupies a spare slot. Expanding storage may move all existing references. When a dynamic array grows geometrically, the resizing work spreads over many appends. Doubling illustrates the proof: adding 1 + 2 + 4 + … up to the last resize gives a linear total, or amortized O(1) per append. CPython uses its own growth policy.</p><p><code>array.array</code> stores fixed-type values compactly. A typecode chooses the representation, and <code>itemsize</code> reports bytes per element. <code>array(&#x27;i&#x27;)</code> uses the native C signed integer representation. A typed array can resize, and storing incompatible objects is an error. Define an explicit format when writing portable binary files.</p><h3>Trace the operation</h3><pre tabindex="0"><code>index       0   1   2   3
+start      10  20  30
+insert 15  10  15  20  30
+pop(2)     10  15  30</code></pre><h3>Code</h3><pre tabindex="0"><code>def sequence_examples() -&gt; tuple[list[int], list[int]]:
+    items = [10, 20, 30]
+    items.insert(1, 15)    # Later positions move right.
+    items.pop(2)           # Remove 20 and close its gap.
+    readings = array(&quot;i&quot;, [100, 105, 110])
+    readings[1] += 2      # A typed array stores only compatible C integers.
+    return items, readings.tolist()</code></pre><h3>How the code works</h3><p><code>insert(1, 15)</code> places <code>15</code> before old index 1 and moves <code>20</code> to index 2. <code>pop(2)</code> removes <code>20</code> and closes the gap. Appending at the end avoids shifting later positions.</p><p><code>readings[1] += 2</code> reads <code>105</code> and stores <code>107</code> in the same position. <code>tolist()</code> builds a separate list for the demonstration.</p><h2 id="singly-linked-list">2. Singly linked lists</h2><p>A node stores a value and its <code>next</code> reference. The list tracks a head, tail, and count. Both endpoints are <code>None</code> when empty. In a nonempty list, <code>tail.next</code> is <code>None</code>, and the count equals the number of nodes reachable from the head.</p><p>Prepending gives the new node the old head as its successor. Appending with a stored tail links the old tail to the new node in O(1). To remove by value, scan with references to both the current and previous nodes. Their links determine how to reconnect the list once the first equal value is found.</p><p>Finding a position or value costs O(n) in the worst case. Even if you already hold a reference to a node, unlinking it can still require finding its predecessor.</p><h3>Trace the operation</h3><pre tabindex="0"><code>Before: head -&gt; [10] -&gt; [20] -&gt; [30] -&gt; None
+After:  head -&gt; [10] --------&gt; [30] -&gt; None
+                              ^ tail</code></pre><h3>Code</h3><pre tabindex="0"><code>@dataclass(slots=True, eq=False)
+class _SinglyNode(Generic[T]):
+    value: T
+    next: &quot;_SinglyNode[T] | None&quot; = None
+
+
+class SinglyLinkedList(Generic[T]):
+    def __init__(self, values: Iterable[T] = ()) -&gt; None:
+        self._head: _SinglyNode[T] | None = None
+        self._tail: _SinglyNode[T] | None = None
+        self._size = 0
+        for value in values:
+            self.append(value)
+
+    def __len__(self) -&gt; int:
+        return self._size
+
+    def __iter__(self) -&gt; Iterator[T]:
+        current = self._head
+        while current is not None:
+            yield current.value
+            current = current.next
+
+    def prepend(self, value: T) -&gt; None:
+        node = _SinglyNode(value, self._head)
+        self._head = node
+        if self._tail is None:
+            self._tail = node
+        self._size += 1
+
+    def append(self, value: T) -&gt; None:
+        node = _SinglyNode(value)
+        if self._tail is None:
+            self._head = node
+        else:
+            self._tail.next = node
+        self._tail = node
+        self._size += 1
+
+    def pop_front(self) -&gt; T:
+        node = self._head
+        if node is None:
+            raise IndexError(&quot;pop from empty linked list&quot;)
+        self._head = node.next
+        if self._head is None:
+            self._tail = None
+        self._size -= 1
+        return node.value
+
+    def remove_first(self, value: T) -&gt; bool:
+        previous = None
+        current = self._head
+        while current is not None and current.value != value:
+            previous, current = current, current.next
+        if current is None:
+            return False
+        if previous is None:
+            self._head = current.next
+        else:
+            previous.next = current.next
+        if current is self._tail:
+            self._tail = previous
+        self._size -= 1
+        return True
+
+    def reverse(self) -&gt; None:
+        current = self._head
+        previous = None
+        self._tail = self._head
+        while current is not None:
+            following = current.next    # Save the unprocessed suffix.
+            current.next = previous     # Point back into the reversed prefix.
+            previous, current = current, following
+        self._head = previous</code></pre><h3>How the code works</h3><p><code>remove_first</code> uses <code>is</code> to recognize the tail. Two different nodes can hold equal values while occupying distinct positions. Removing the only node clears both endpoints.</p><p><code>reverse</code> preserves a reversed prefix and an untouched suffix. Save <code>following = current.next</code> before rewiring the current node. The last processed node becomes the head, and the old head becomes the tail. The method takes O(n) time and O(1) extra space.</p><h2 id="doubly-linked-list">3. Doubly linked lists</h2><p>Each node stores both <code>previous</code> and <code>next</code>. If A and B are neighbors in that order, <code>A.next</code> is B and <code>B.previous</code> is A. The head has no predecessor and the tail has no successor.</p><p>Removing a middle node links its two neighbors to each other. Removing an endpoint updates an external head or tail reference. A singleton needs both changes. These two links enable O(1) removal once the node is known, with an extra reference per node.</p><h3>Trace the operation</h3><pre tabindex="0"><code>Before: None &lt;- [A] &lt;-&gt; [B] &lt;-&gt; [C] -&gt; None
+After:  None &lt;- [A] &lt;---------&gt; [C] -&gt; None
+                A.next = C, C.previous = A</code></pre><h3>Code</h3><pre tabindex="0"><code>@dataclass(slots=True, eq=False)
+class _DoublyNode(Generic[T]):
+    value: T
+    previous: &quot;_DoublyNode[T] | None&quot; = None
+    next: &quot;_DoublyNode[T] | None&quot; = None
+
+
+class DoublyLinkedList(Generic[T]):
+    def __init__(self, values: Iterable[T] = ()) -&gt; None:
+        self._head: _DoublyNode[T] | None = None
+        self._tail: _DoublyNode[T] | None = None
+        for value in values:
+            self.append(value)
+
+    def __iter__(self) -&gt; Iterator[T]:
+        node = self._head
+        while node is not None:
+            yield node.value
+            node = node.next
+
+    def __reversed__(self) -&gt; Iterator[T]:
+        node = self._tail
+        while node is not None:
+            yield node.value
+            node = node.previous
+
+    def append(self, value: T) -&gt; None:
+        node = _DoublyNode(value, previous=self._tail)
+        if self._tail is None:
+            self._head = node
+        else:
+            self._tail.next = node
+        self._tail = node
+
+    def append_left(self, value: T) -&gt; None:
+        node = _DoublyNode(value, next=self._head)
+        if self._head is None:
+            self._tail = node
+        else:
+            self._head.previous = node
+        self._head = node
+
+    def _unlink(self, node: _DoublyNode[T]) -&gt; T:
+        before, after = node.previous, node.next
+        if before is None:
+            self._head = after
+        else:
+            before.next = after
+        if after is None:
+            self._tail = before
+        else:
+            after.previous = before
+        node.previous = node.next = None
+        return node.value
+
+    def pop(self) -&gt; T:
+        if self._tail is None:
+            raise IndexError(&quot;pop from empty doubly linked list&quot;)
+        return self._unlink(self._tail)
+
+    def pop_left(self) -&gt; T:
+        if self._head is None:
+            raise IndexError(&quot;pop from empty doubly linked list&quot;)
+        return self._unlink(self._head)
+
+    def remove_first(self, value: T) -&gt; bool:
+        node = self._head
+        while node is not None:
+            if node.value == value:
+                self._unlink(node)
+                return True
+            node = node.next
+        return False</code></pre><h3>How the code works</h3><p><code>_unlink</code> saves both neighbors and then updates their links. <code>pop</code>, <code>pop_left</code>, and <code>remove_first</code> share that code. Removal by value still incurs a scan.</p><p><code>__reversed__</code> starts at the tail and follows <code>previous</code>. Checking both directions after an unlink can reveal a one-sided update.</p><h2 id="circular-linked-list">4. Circular linked lists</h2><p>The last node is <code>tail</code>, and <code>tail.next</code> identifies the head. A singleton points to itself. Following links in a nonempty circular list never reaches <code>None</code>, so the example yields exactly the recorded number of nodes.</p><p>Append inserts a node between the current tail and head, then records the new tail. Removing the front reconnects the tail to the second node. If the head and tail are the same, removal clears the tail. A circular list is useful when a sequence of turns repeatedly returns to the first item.</p><h3>Trace the operation</h3><pre tabindex="0"><code>Empty: tail = None
+One:   tail -&gt; [A] --next--&gt; [A]
+Three: tail -&gt; [C] -&gt; [A] -&gt; [B] -&gt; [C] ...
+                    ^ head</code></pre><h3>Code</h3><pre tabindex="0"><code>class CircularLinkedList(Generic[T]):
+    &quot;&quot;&quot;A circular singly linked list with a tail and explicit length.&quot;&quot;&quot;
+
+    def __init__(self) -&gt; None:
+        self._tail: _SinglyNode[T] | None = None
+        self._size = 0
+
+    def __len__(self) -&gt; int:
+        return self._size
+
+    def __iter__(self) -&gt; Iterator[T]:
+        if self._tail is None:
+            return
+        node = self._tail.next
+        for _ in range(self._size):
+            assert node is not None
+            yield node.value
+            node = node.next
+
+    def append(self, value: T) -&gt; None:
+        node = _SinglyNode(value)
+        if self._tail is None:
+            node.next = node       # A one-node ring points back to itself.
+        else:
+            node.next = self._tail.next
+            self._tail.next = node
+        self._tail = node
+        self._size += 1
+
+    def pop_front(self) -&gt; T:
+        if self._tail is None:
+            raise IndexError(&quot;pop from empty circular list&quot;)
+        head = self._tail.next
+        assert head is not None
+        if head is self._tail:
+            self._tail = None
+        else:
+            self._tail.next = head.next
+        head.next = None
+        self._size -= 1
+        return head.value</code></pre><h3>How the code works</h3><p><code>append</code> changes at most two links. <code>pop_front</code> handles the last item with an identity check and detaches the removed node. Both take O(1) time.</p><p>Public iteration presents a finite sequence from head to tail, while the internal links form a cycle. The ring queue later in the guide wraps array indexes instead.</p><h2 id="stacks">5. Stacks: last in, first out (LIFO)</h2><p>A stack has one active end, called the top. <code>push</code> adds there, <code>peek</code> reads the top without changing it, and <code>pop</code> removes and returns it. The most recently added item still in the stack leaves first. Undo histories, depth-first traversal, and delimiter matching use this order.</p><p>In Python, <code>list.append()</code> and <code>list.pop()</code> use the right end and have amortized O(1) cost. Peeking is O(1). Using <code>insert(0, x)</code> or <code>pop(0)</code> instead shifts later elements.</p><h3>Trace the operation</h3><pre tabindex="0"><code>push A  [A]      top A
+push B  [A, B]   top B
+peek    [A, B]   returns B
+pop     [A]      returns B</code></pre><h3>Code</h3><pre tabindex="0"><code>class Stack(Generic[T]):
+    def __init__(self) -&gt; None:
+        self._items: list[T] = []
+
+    def __len__(self) -&gt; int:
+        return len(self._items)
+
+    def push(self, value: T) -&gt; None:
+        self._items.append(value)
+
+    def peek(self) -&gt; T:
+        if not self._items:
+            raise IndexError(&quot;peek into empty stack&quot;)
+        return self._items[-1]
+
+    def pop(self) -&gt; T:
+        if not self._items:
+            raise IndexError(&quot;pop from empty stack&quot;)
+        return self._items.pop()</code></pre><h3>How the code works</h3><p><code>self._items[-1]</code> reads the top. <code>pop()</code> reads and removes it. Both explicitly raise <code>IndexError</code> when empty.</p><p>The wrapper exposes only stack operations. A caller relying on LIFO can use it without knowing which container stores the elements.</p><h2 id="queues">6. Queues: first in, first out (FIFO)</h2><p>A queue adds at the rear and removes at the front. An item accepted earlier stays ahead of later arrivals. Queues are used in breadth-first search, scheduling, and work buffers.</p><p><code>collections.deque</code> supports efficient append and pop at either end. By contrast, <code>list.pop(0)</code> shifts all later references. Removing n items that way moves about <code>(n-1) + (n-2) + … + 1</code> references, or O(n²) total.</p><h3>Trace the operation</h3><pre tabindex="0"><code>enqueue A   [A]     front A  rear A
+enqueue B   [A, B]  front A  rear B
+dequeue     [B]     returns A
+enqueue C   [B, C]  front B  rear C</code></pre><h3>Code</h3><pre tabindex="0"><code>class Queue(Generic[T]):
+    def __init__(self) -&gt; None:
+        self._items: deque[T] = deque()
+
+    def __len__(self) -&gt; int:
+        return len(self._items)
+
+    def enqueue(self, value: T) -&gt; None:
+        self._items.append(value)
+
+    def peek(self) -&gt; T:
+        if not self._items:
+            raise IndexError(&quot;peek into empty queue&quot;)
+        return self._items[0]
+
+    def dequeue(self) -&gt; T:
+        if not self._items:
+            raise IndexError(&quot;dequeue from empty queue&quot;)
+        return self._items.popleft()</code></pre><h3>How the code works</h3><p><code>enqueue</code> calls <code>append</code>. <code>dequeue</code> calls <code>popleft</code>. Both have O(1) end cost with a deque.</p><p>An empty queue raises <code>IndexError</code>. <code>None</code> remains a valid item. For coordination between threads, use <code>queue.Queue</code> when you need blocking operations or task-completion tracking.</p><h2 id="deques">7. Double-ended queues (deques)</h2><p>A deque allows addition and removal at both ends. Use <code>append</code> and <code>pop</code> on the right, and <code>appendleft</code> and <code>popleft</code> on the left. Locations near an end are cheap to access; indexing the middle may take O(n). Choose a list for repeated random indexing.</p><p><code>deque(maxlen=k)</code> automatically discards from the opposite end when a full deque receives another append. An overflowing <code>insert</code> raises <code>IndexError</code>. Use a bounded deque for recent history, or an explicitly checked buffer when full capacity should reject new data.</p><h3>Trace the operation</h3><pre tabindex="0"><code>start       [B, C]
+appendleft  [A, B, C]
+append      [A, B, C, D]
+popleft     [B, C, D]  returns A
+pop         [B, C]     returns D</code></pre><h3>Code</h3><pre tabindex="0"><code>def deque_example() -&gt; tuple[str, str, list[str]]:
+    pending = deque([&quot;B&quot;, &quot;C&quot;])
+    pending.appendleft(&quot;A&quot;)
+    pending.append(&quot;D&quot;)
+    return pending.popleft(), pending.pop(), list(pending)</code></pre><h3>How the code works</h3><p>The tuple expression first removes A on the left, then removes D on the right, then snapshots the remainder. The result is <code>(&#x27;A&#x27;, &#x27;D&#x27;, [&#x27;B&#x27;, &#x27;C&#x27;])</code>.</p><p>The sliding-window exercise uses both ends. The front holds the best remaining candidate, and obsolete candidates are removed from the back.</p><h2 id="ring-buffer">8. Circular queue and ring-buffer indexing</h2><p>Store k slots, a front index, and a count. The oldest item is at <code>front</code> when nonempty. A new item goes to <code>(front + size) % k</code>. Dequeue updates the front to <code>(front + 1) % k</code>. Modulo wraps an index back to zero after it passes the last slot.</p><p>The count distinguishes empty (<code>size == 0</code>) from full (<code>size == k</code>). Capacity one needs no special case. Occupancy comes from the count and front, allowing <code>None</code> to be a real element. A full write raises <code>OverflowError</code>, and an empty read raises <code>IndexError</code>.</p><p>Each enqueue or dequeue touches one slot and a fixed number of variables. Operations take O(1) time and the allocation uses O(k) slots. Logical iteration visits n queued items in O(n).</p><h3>Trace the operation</h3><pre tabindex="0"><code>capacity = 3      slots 0,1,2    front  size   FIFO order
+fill A,B,C        [A, B, C]        0     3     A, B, C
+dequeue A         [_, B, C]        1     2     B, C
+enqueue D         [D, B, C]        1     3     B, C, D
+                  write index = (1 + 2) % 3 = 0</code></pre>
+<section id="ring-demo" aria-labelledby="ring-demo-title">
+  <h3 id="ring-demo-title">Try the ring queue</h3>
+  <p>Use three slots. Fill them, dequeue once, then enqueue again to reuse slot 0.</p>
+  <button class="button" type="button" data-enqueue>Enqueue A</button>
+  <button class="button" type="button" data-dequeue disabled>Dequeue</button>
+  <pre tabindex="0" data-ring-state>Slots (0, 1, 2): [_, _, _]
+Front index: 0 | Next write index: 0 | Size: 0/3
+FIFO order: []</pre>
+  <p data-ring-message role="status"></p>
+</section>
+<script src="assets/ring-queue.js" defer></script>
+<h3>Code</h3><pre tabindex="0"><code>class RingQueue(Generic[T]):
+    &quot;&quot;&quot;A fixed-capacity array-backed FIFO queue.&quot;&quot;&quot;
+
+    def __init__(self, capacity: int) -&gt; None:
+        if capacity &lt;= 0:
+            raise ValueError(&quot;capacity must be positive&quot;)
+        self._slots: list[T | None] = [None] * capacity
+        self._front = 0
+        self._size = 0
+
+    def __len__(self) -&gt; int:
+        return self._size
+
+    def __iter__(self) -&gt; Iterator[T]:
+        for offset in range(self._size):
+            index = (self._front + offset) % len(self._slots)
+            yield cast(T, self._slots[index])
+
+    def enqueue(self, value: T) -&gt; None:
+        capacity = len(self._slots)
+        if self._size == capacity:
+            raise OverflowError(&quot;ring queue is full&quot;)
+        write_at = (self._front + self._size) % capacity
+        self._slots[write_at] = value
+        self._size += 1
+
+    def peek(self) -&gt; T:
+        if self._size == 0:
+            raise IndexError(&quot;peek into empty ring queue&quot;)
+        return cast(T, self._slots[self._front])
+
+    def dequeue(self) -&gt; T:
+        value = self.peek()
+        self._slots[self._front] = None   # Drop the queue&#x27;s reference.
+        self._front = (self._front + 1) % len(self._slots)
+        self._size -= 1
+        return value</code></pre><h3>How the code works</h3><p><code>dequeue</code> calls <code>peek</code> to validate emptiness and save the front item. Clearing its slot releases the queue&#x27;s reference. The saved object is returned to the caller.</p><p><code>__iter__</code> computes each occupied slot from its logical offset. <code>cast</code> tells a static type checker the slot contains a queued T. It makes no runtime conversion.</p><h2 id="complexity">Complexity comparison</h2><div class="table-scroll"><table><thead><tr><th scope="col">Need</th><th scope="col">Structure</th><th scope="col">Key costs</th></tr></thead><tbody><tr><td>Random indexing and append</td><td>Python list</td><td>Index O(1), append amortized O(1), middle insert/delete O(n)</td></tr><tr><td>Compact fixed-type numeric values</td><td>array.array</td><td>Index O(1), middle insert/delete O(n)</td></tr><tr><td>Forward traversal and node-based changes</td><td>Singly linked list</td><td>Prepend, append with tail, and pop front O(1), search O(n)</td></tr><tr><td>Both traversal directions and known-node removal</td><td>Doubly linked list</td><td>End operations and known-node unlink O(1), search O(n)</td></tr><tr><td>A logical head whose predecessor is the tail</td><td>Circular linked list</td><td>Append and pop front O(1), traversal O(n)</td></tr><tr><td>Newest item first</td><td>Stack backed by list</td><td>Push/pop amortized O(1), peek O(1)</td></tr><tr><td>Oldest item first</td><td>Queue backed by deque</td><td>Enqueue/dequeue O(1), front peek O(1)</td></tr><tr><td>Efficient changes at either end</td><td>collections.deque</td><td>End operations O(1), middle indexing O(n) worst case</td></tr><tr><td>Fixed capacity and predictable storage</td><td>Array-backed ring queue</td><td>Enqueue/dequeue O(1), O(k) slots</td></tr></tbody></table></div><h2 id="exercises">Worked practice</h2><p>Predict the result before opening each solution.</p><article class="problem"><h3>1. Match nested brackets with a stack</h3><p>Given a string containing only parentheses, square brackets, and curly braces, decide whether every bracket is correctly matched and nested.</p><p><strong>Test cases</strong> <code>([]{})</code> is valid, <code>([)]</code> is invalid, and the empty string is valid.</p><details><summary>Hint</summary><p>Keep a stack of unmatched opening brackets. Which unmatched opening must a closer match?</p></details><details><summary>Worked solution</summary><p>The stack contains the unclosed openings in arrival order. A closer must match the most recent opening. Reject if the stack is empty, the opening differs, or an unsupported character appears. The stack must finish empty. O(n) time and O(n) worst-case extra space.</p><pre tabindex="0"><code>def balanced_brackets(text: str) -&gt; bool:
+    &quot;&quot;&quot;Return whether a string containing only bracket characters is balanced.&quot;&quot;&quot;
+    matching = {&quot;)&quot;: &quot;(&quot;, &quot;]&quot;: &quot;[&quot;, &quot;}&quot;: &quot;{&quot;}
+    openings: Stack[str] = Stack()
+    for character in text:
+        if character in &quot;([{&quot;:
+            openings.push(character)
+        elif character not in matching or len(openings) == 0:
+            return False
+        elif openings.pop() != matching[character]:
+            return False
+    return len(openings) == 0</code></pre></details></article><article class="problem"><h3>2. Reverse a singly linked list in place</h3><p>Reverse existing links without allocating a second list or modifying node values.</p><p><strong>Test cases</strong> <code>[1, 2, 3]</code> becomes <code>[3, 2, 1]</code>. Singleton and empty lists stay unchanged.</p><details><summary>Hint</summary><p>Save the next node before turning the current node back toward the reversed prefix.</p></details><details><summary>Worked solution</summary><p>Start with an empty reversed prefix. Each iteration saves the unprocessed suffix, links the current node to the prefix, and advances both references. The old head is the new tail, and the final prefix head is the new head. O(n) time and O(1) extra space.</p><pre tabindex="0"><code>def reverse(self) -&gt; None:
+    current = self._head
+    previous = None
+    self._tail = self._head
+    while current is not None:
+        following = current.next    # Save the unprocessed suffix.
+        current.next = previous     # Point back into the reversed prefix.
+        previous, current = current, following
+    self._head = previous</code></pre></details></article><article class="problem"><h3>3. Implement a FIFO queue using two stacks</h3><p>Use only stack-end operations to implement enqueue and dequeue.</p><p><strong>Test cases</strong> Enqueue A and B, dequeue A, enqueue C, then dequeue B and C. The next dequeue raises <code>IndexError</code>.</p><details><summary>Hint</summary><p>Reversing the incoming stack brings its oldest item to the top of a second stack.</p></details><details><summary>Worked solution</summary><p>New items always enter the incoming stack. Dequeue uses the outgoing stack while it has items. Move incoming items only when the outgoing stack is empty, so later arrivals cannot jump ahead. A transfer takes O(n), but each item moves between stacks once. Both operations cost amortized O(1), using O(n) storage.</p><pre tabindex="0"><code>class TwoStackQueue(Generic[T]):
+    def __init__(self) -&gt; None:
+        self._incoming: list[T] = []
+        self._outgoing: list[T] = []
+
+    def enqueue(self, value: T) -&gt; None:
+        self._incoming.append(value)
+
+    def dequeue(self) -&gt; T:
+        if not self._outgoing:
+            while self._incoming:
+                self._outgoing.append(self._incoming.pop())
+        if not self._outgoing:
+            raise IndexError(&quot;dequeue from empty queue&quot;)
+        return self._outgoing.pop()</code></pre></details></article><article class="problem"><h3>4. Find a sliding-window maximum with a deque</h3><p>For each window of width w, report its maximum without scanning every element of every window.</p><p><strong>Test cases</strong> <code>[4, 2, 7, 3, 8]</code>, width 3, yields <code>[7, 7, 8]</code>. Width 1 returns all original values.</p><details><summary>Hint</summary><p>Track indexes in decreasing order of represented value. Remove expired indexes from the front.</p></details><details><summary>Worked solution</summary><p>Discard front indexes at or before <code>right - width</code>. Remove no-longer-useful back candidates before appending the new index. A later index with equal or greater value expires later, so the old candidate cannot become the best choice. The front names the maximum. Each index enters and leaves at most once. O(n) time and O(w) space, excluding output.</p><pre tabindex="0"><code>def sliding_maximum(values: list[int], width: int) -&gt; list[int]:
+    if not 1 &lt;= width &lt;= len(values):
+        raise ValueError(&quot;width must be between 1 and the input length&quot;)
+    candidates: deque[int] = deque()
+    maxima = []
+    for right, value in enumerate(values):
+        while candidates and candidates[0] &lt;= right - width:
+            candidates.popleft()
+        while candidates and values[candidates[-1]] &lt;= value:
+            candidates.pop()
+        candidates.append(right)
+        if right + 1 &gt;= width:
+            maxima.append(values[candidates[0]])
+    return maxima</code></pre></details></article><h2>Verify the examples</h2><pre tabindex="0"><code>python -m guides.test_linear_structures</code></pre><p><a href="https://github.com/Chirag711/python-language-complete-tutorial/blob/main/guides/linear_structures.py">Open the complete Python file</a></p><h2>References</h2><ul><li><a href="https://docs.python.org/3.11/tutorial/datastructures.html">Python tutorial: Lists as stacks and queues</a></li><li><a href="https://docs.python.org/3.11/library/collections.html#collections.deque">Python library reference: collections.deque</a></li><li><a href="https://docs.python.org/3.11/library/array.html">Python library reference: array.array</a></li></ul></main></div>
+<footer><div class="frame">Course source and examples on <a href="https://github.com/Chirag711/python-language-complete-tutorial">GitHub</a>.</div></footer>
+</body></html>

@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import re
 
+from linear_guide import SOURCE as LINEAR_SOURCE, render as render_linear_guide
+
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 
@@ -42,14 +44,15 @@ def heading(title):
     return html.escape(title)
 
 
-def page(title, content, meta, sidebar):
+def page(title, content, meta, sidebar, stylesheet=None):
     name = heading(meta["name"])
+    extra_css = f'<link rel="stylesheet" href="{stylesheet}">' if stylesheet else ""
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{heading(title)} | {name} tutorial</title>
 <meta name="description" content="{heading(meta['description'])}">
-<link rel="stylesheet" href="assets/course.css"><script src="assets/course.js" defer></script></head>
+<link rel="stylesheet" href="assets/course.css">{extra_css}<script src="assets/course.js" defer></script></head>
 <body class="{meta['theme']}"><a class="skip" href="#content">Skip to content</a>
 <header class="top"><div class="frame"><a class="brand" href="index.html">{name}<span> / Tutorial</span></a>
 <nav aria-label="Primary"><a href="index.html#curriculum">Lessons</a><a href="practice.html">Practice</a><a href="project.html">Capstone</a><a href="{meta['repo']}">GitHub</a></nav></div></header>
@@ -125,6 +128,7 @@ def build(meta, lessons, practice, project, check):
                "- [Worked answers and solution code](practice/solutions.md)",
                f"- [{project['title']} capstone](project/README.md)",
                f"- [Official language reference]({meta['reference']})"])
+    md.extend(["## Study guides", "- [Linear data structures in Python](lessons/linear-data-structures.md)"])
     write(ROOT / "README.md", "\n\n".join(md) + "\n", check)
 
     header = (
@@ -139,7 +143,12 @@ def build(meta, lessons, practice, project, check):
     for stage in stage_names:
         curriculum = curriculum.replace(f"<h3>{stage}</h3>", f'</ol><h3>{stage}</h3><ol class="grid">')
     curriculum = curriculum.removeprefix("</ol>") + "</ol>"
-    home = header + curriculum + f'</section><p><a href="{meta["reference"]}">Official language reference</a></p>'
+    study_guides = (
+        '<section aria-labelledby="study-guides"><h2 id="study-guides">Study guides</h2>'
+        '<p><a href="linear-data-structures.html">Linear data structures in Python</a>'
+        ' with node diagrams, runnable implementations, and worked problems.</p></section>'
+    )
+    home = header + curriculum + "</section>" + study_guides + f'<p><a href="{meta["reference"]}">Official language reference</a></p>'
     write(DOCS / "index.html", page("Course", home, meta, sidebar(lessons, None)), check)
     write(DOCS / ".nojekyll", "", check)
     questions = ["# Logic-building practice\n", "Trace each case by hand, write your own code, then compare with the [worked answers](solutions.md)."]
@@ -185,7 +194,15 @@ def build(meta, lessons, practice, project, check):
         project_html += f'<h2>{heading(entry[0])}</h2>' + "".join(f'<p>{inline(paragraph)}</p>' for paragraph in entry[1:])
     project_html += f'<details><summary>Read the complete source</summary>{pre(project_source)}</details><p><a href="{meta["repo"]}/tree/main/project">Open the project on GitHub</a></p>'
     write(DOCS / "project.html", page(project["title"], project_html, meta, sidebar(lessons, None)), check)
-    print(f"{meta['name']}: {len(lessons)} lessons, {len(practice)} exercises, {len(lessons)+3} site pages.")
+    linear_content = ROOT / "content/linear-structures"
+    guide = load(linear_content / "guide.json")
+    chapters = [chapter for file in sorted(linear_content.glob("chapters-*.json")) for chapter in load(file)]
+    source = (ROOT / LINEAR_SOURCE).read_text(encoding="utf-8")
+    guide_markdown, guide_html = render_linear_guide(guide, chapters, source, meta["repo"], inline, pre, fence)
+    write(ROOT / "lessons/linear-data-structures.md", guide_markdown, check)
+    write(DOCS / "linear-data-structures.html",
+          page(guide["title"], guide_html, meta, sidebar(lessons, None), "assets/linear-guide.css"), check)
+    print(f"{meta['name']}: {len(lessons)} lessons, {len(practice)} exercises, and one study guide.")
 
 
 if __name__ == "__main__":

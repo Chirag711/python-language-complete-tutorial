@@ -1,0 +1,59 @@
+[
+  {
+    "id": "stacks",
+    "title": "5. Stacks: last in, first out (LIFO)",
+    "notes": [
+      "A stack has one active end, called the top. `push` adds there, `peek` reads the top without changing it, and `pop` removes and returns it. The most recently added item still in the stack leaves first. Undo histories, depth-first traversal, and delimiter matching use this order.",
+      "In Python, `list.append()` and `list.pop()` use the right end and have amortized O(1) cost. Peeking is O(1). Using `insert(0, x)` or `pop(0)` instead shifts later elements."
+    ],
+    "trace": "push A  [A]      top A\npush B  [A, B]   top B\npeek    [A, B]   returns B\npop     [A]      returns B",
+    "code": "stack",
+    "explanation": [
+      "`self._items[-1]` reads the top. `pop()` reads and removes it. Both explicitly raise `IndexError` when empty.",
+      "The wrapper exposes only stack operations. A caller relying on LIFO can use it without knowing which container stores the elements."
+    ]
+  },
+  {
+    "id": "queues",
+    "title": "6. Queues: first in, first out (FIFO)",
+    "notes": [
+      "A queue adds at the rear and removes at the front. An item accepted earlier stays ahead of later arrivals. Queues are used in breadth-first search, scheduling, and work buffers.",
+      "`collections.deque` supports efficient append and pop at either end. By contrast, `list.pop(0)` shifts all later references. Removing n items that way moves about `(n-1) + (n-2) + … + 1` references, or O(n²) total."
+    ],
+    "trace": "enqueue A   [A]     front A  rear A\nenqueue B   [A, B]  front A  rear B\ndequeue     [B]     returns A\nenqueue C   [B, C]  front B  rear C",
+    "code": "queue",
+    "explanation": [
+      "`enqueue` calls `append`. `dequeue` calls `popleft`. Both have O(1) end cost with a deque.",
+      "An empty queue raises `IndexError`. `None` remains a valid item. For coordination between threads, use `queue.Queue` when you need blocking operations or task-completion tracking."
+    ]
+  },
+  {
+    "id": "deques",
+    "title": "7. Double-ended queues (deques)",
+    "notes": [
+      "A deque allows addition and removal at both ends. Use `append` and `pop` on the right, and `appendleft` and `popleft` on the left. Locations near an end are cheap to access; indexing the middle may take O(n). Choose a list for repeated random indexing.",
+      "`deque(maxlen=k)` automatically discards from the opposite end when a full deque receives another append. An overflowing `insert` raises `IndexError`. Use a bounded deque for recent history, or an explicitly checked buffer when full capacity should reject new data."
+    ],
+    "trace": "start       [B, C]\nappendleft  [A, B, C]\nappend      [A, B, C, D]\npopleft     [B, C, D]  returns A\npop         [B, C]     returns D",
+    "code": "deque",
+    "explanation": [
+      "The tuple expression first removes A on the left, then removes D on the right, then snapshots the remainder. The result is `('A', 'D', ['B', 'C'])`.",
+      "The sliding-window exercise uses both ends. The front holds the best remaining candidate, and obsolete candidates are removed from the back."
+    ]
+  },
+  {
+    "id": "ring-buffer",
+    "title": "8. Circular queue and ring-buffer indexing",
+    "notes": [
+      "Store k slots, a front index, and a count. The oldest item is at `front` when nonempty. A new item goes to `(front + size) % k`. Dequeue updates the front to `(front + 1) % k`. Modulo wraps an index back to zero after it passes the last slot.",
+      "The count distinguishes empty (`size == 0`) from full (`size == k`). Capacity one needs no special case. Occupancy comes from the count and front, allowing `None` to be a real element. A full write raises `OverflowError`, and an empty read raises `IndexError`.",
+      "Each enqueue or dequeue touches one slot and a fixed number of variables. Operations take O(1) time and the allocation uses O(k) slots. Logical iteration visits n queued items in O(n)."
+    ],
+    "trace": "capacity = 3      slots 0,1,2    front  size   FIFO order\nfill A,B,C        [A, B, C]        0     3     A, B, C\ndequeue A         [_, B, C]        1     2     B, C\nenqueue D         [D, B, C]        1     3     B, C, D\n                  write index = (1 + 2) % 3 = 0",
+    "code": "ring",
+    "explanation": [
+      "`dequeue` calls `peek` to validate emptiness and save the front item. Clearing its slot releases the queue's reference. The saved object is returned to the caller.",
+      "`__iter__` computes each occupied slot from its logical offset. `cast` tells a static type checker the slot contains a queued T. It makes no runtime conversion."
+    ]
+  }
+]

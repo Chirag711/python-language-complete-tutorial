@@ -6,6 +6,8 @@ import subprocess
 import sys
 import tempfile
 
+from linear_guide import EXPECTED as LINEAR_OUTPUT, TEST_MODULE as LINEAR_TESTS
+
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -75,9 +77,11 @@ def main():
                 file = work / case["file"]["name"]
                 file.write_text(case["file"]["content"], encoding="utf-8", newline="\n")
             invoke(program + case["args"], work, expected=case.get("stdout"), error=case.get("stderr"))
+    invoke([sys.executable, "-m", "guides.linear_structures"], ROOT, expected=LINEAR_OUTPUT)
+    invoke([sys.executable, "-m", LINEAR_TESTS], ROOT)
     invoke([sys.executable, ROOT / "tools/build_site.py", "--check"], ROOT)
     invoke([sys.executable, ROOT / "tools/check_site.py"], ROOT)
-    print(f"Passed {len(lesson_specs)} examples, the worked solutions, capstone cases, and generated content checks.")
+    print(f"Passed {len(lesson_specs)} examples, the worked solutions, capstone cases, linear structures tests, and generated content checks.")
 
 
 if __name__ == "__main__":

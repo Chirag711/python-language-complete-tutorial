@@ -1,0 +1,6 @@
+.table-scroll { overflow-x: auto; }
+.table-scroll table { border-collapse: collapse; width: 100%; min-width: 34rem; text-align: left; }
+.table-scroll th, .table-scroll td { border-bottom: 1px solid #d6dfe9; padding: .55rem .65rem; vertical-align: top; }
+.table-scroll th { background: var(--wash); color: var(--ink); }
+#ring-demo button { border: 0; cursor: pointer; font: inherit; font-weight: 750; }
+#ring-demo button:disabled { opacity: .55; cursor: default; }

@@ -66,3 +66,7 @@ From the repository root, run `python tools/check.py` to verify the examples, so
 - [Expense report CLI capstone](project/README.md)
 
 - [Official language reference](https://docs.python.org/3.11/tutorial/)
+
+## Study guides
+
+- [Linear data structures in Python](lessons/linear-data-structures.md)

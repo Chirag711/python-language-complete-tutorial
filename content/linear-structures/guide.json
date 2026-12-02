@@ -1,0 +1,112 @@
+{
+  "title": "Linear data structures in Python",
+  "summary": "Learn how Python stores and processes ordered data. Trace index shifts, node links, stack and queue operations, and a circular buffer before stepping through the runnable code.",
+  "intro": [
+    "A linear data structure organizes elements in one logical sequence. The items can be visited in order from a chosen starting position. A list gives access by index, a linked list connects nodes, and a stack or a queue defines which end you may change. Equal values can occupy distinct positions.",
+    "Separate the interface from the storage. FIFO defines a queue's behavior. Both `collections.deque` and a fixed-capacity array with wraparound indices can implement it. Their capacity and storage differ while the removal order is the same.",
+    "Use n for the number of elements and k for fixed buffer capacity. O(1) means the amount of work does not grow with n. An amortized bound spreads total work across many operations and allows an individual operation to be more expensive. Costs below assume constant-time comparison of two values."
+  ],
+  "comparison": {
+    "headings": [
+      "Need",
+      "Structure",
+      "Key costs"
+    ],
+    "rows": [
+      [
+        "Random indexing and append",
+        "Python list",
+        "Index O(1), append amortized O(1), middle insert/delete O(n)"
+      ],
+      [
+        "Compact fixed-type numeric values",
+        "array.array",
+        "Index O(1), middle insert/delete O(n)"
+      ],
+      [
+        "Forward traversal and node-based changes",
+        "Singly linked list",
+        "Prepend, append with tail, and pop front O(1), search O(n)"
+      ],
+      [
+        "Both traversal directions and known-node removal",
+        "Doubly linked list",
+        "End operations and known-node unlink O(1), search O(n)"
+      ],
+      [
+        "A logical head whose predecessor is the tail",
+        "Circular linked list",
+        "Append and pop front O(1), traversal O(n)"
+      ],
+      [
+        "Newest item first",
+        "Stack backed by list",
+        "Push/pop amortized O(1), peek O(1)"
+      ],
+      [
+        "Oldest item first",
+        "Queue backed by deque",
+        "Enqueue/dequeue O(1), front peek O(1)"
+      ],
+      [
+        "Efficient changes at either end",
+        "collections.deque",
+        "End operations O(1), middle indexing O(n) worst case"
+      ],
+      [
+        "Fixed capacity and predictable storage",
+        "Array-backed ring queue",
+        "Enqueue/dequeue O(1), O(k) slots"
+      ]
+    ]
+  },
+  "practice": [
+    {
+      "title": "Match nested brackets with a stack",
+      "question": "Given a string containing only parentheses, square brackets, and curly braces, decide whether every bracket is correctly matched and nested.",
+      "cases": "`([]{})` is valid, `([)]` is invalid, and the empty string is valid.",
+      "hint": "Keep a stack of unmatched opening brackets. Which unmatched opening must a closer match?",
+      "answer": "The stack contains the unclosed openings in arrival order. A closer must match the most recent opening. Reject if the stack is empty, the opening differs, or an unsupported character appears. The stack must finish empty. O(n) time and O(n) worst-case extra space.",
+      "code": "brackets"
+    },
+    {
+      "title": "Reverse a singly linked list in place",
+      "question": "Reverse existing links without allocating a second list or modifying node values.",
+      "cases": "`[1, 2, 3]` becomes `[3, 2, 1]`. Singleton and empty lists stay unchanged.",
+      "hint": "Save the next node before turning the current node back toward the reversed prefix.",
+      "answer": "Start with an empty reversed prefix. Each iteration saves the unprocessed suffix, links the current node to the prefix, and advances both references. The old head is the new tail, and the final prefix head is the new head. O(n) time and O(1) extra space.",
+      "code": "singly",
+      "selection": "    def reverse("
+    },
+    {
+      "title": "Implement a FIFO queue using two stacks",
+      "question": "Use only stack-end operations to implement enqueue and dequeue.",
+      "cases": "Enqueue A and B, dequeue A, enqueue C, then dequeue B and C. The next dequeue raises `IndexError`.",
+      "hint": "Reversing the incoming stack brings its oldest item to the top of a second stack.",
+      "answer": "New items always enter the incoming stack. Dequeue uses the outgoing stack while it has items. Move incoming items only when the outgoing stack is empty, so later arrivals cannot jump ahead. A transfer takes O(n), but each item moves between stacks once. Both operations cost amortized O(1), using O(n) storage.",
+      "code": "two-stacks"
+    },
+    {
+      "title": "Find a sliding-window maximum with a deque",
+      "question": "For each window of width w, report its maximum without scanning every element of every window.",
+      "cases": "`[4, 2, 7, 3, 8]`, width 3, yields `[7, 7, 8]`. Width 1 returns all original values.",
+      "hint": "Track indexes in decreasing order of represented value. Remove expired indexes from the front.",
+      "answer": "Discard front indexes at or before `right - width`. Remove no-longer-useful back candidates before appending the new index. A later index with equal or greater value expires later, so the old candidate cannot become the best choice. The front names the maximum. Each index enters and leaves at most once. O(n) time and O(w) space, excluding output.",
+      "code": "window"
+    }
+  ],
+  "references": [
+    [
+      "Python tutorial: Lists as stacks and queues",
+      "https://docs.python.org/3.11/tutorial/datastructures.html"
+    ],
+    [
+      "Python library reference: collections.deque",
+      "https://docs.python.org/3.11/library/collections.html#collections.deque"
+    ],
+    [
+      "Python library reference: array.array",
+      "https://docs.python.org/3.11/library/array.html"
+    ]
+  ]
+}
